@@ -12,25 +12,41 @@ import { salesHandlers } from './sales'
 import { stockHandlers } from './stock'
 import { joinRequestHandlers } from './join-requests'
 import { pharmacyHandlers } from './pharmacy'
-import { sessionHandlers } from './session'
+import { loginHandlers, passwordHandlers } from './session'
 import { staffHandlers } from './staff'
 
-/** Every fake endpoint. Each module adds its own file here. */
-export const handlers = [
-  ...sessionHandlers,
-  ...alertHandlers,
-  ...joinRequestHandlers,
-  ...pharmacyHandlers,
-  ...staffHandlers,
-  ...catalogHandlers,
-  ...importHandlers,
-  ...purchaseHandlers,
-  ...stockHandlers,
-  ...salesHandlers,
-  ...customerHandlers,
-  ...financeHandlers,
-  ...dashboardHandlers,
-  ...reportHandlers,
-  ...assistantHandlers,
-  ...platformHandlers,
-]
+/**
+ * The fake endpoints, in groups. A group named in VITE_LIVE_MODULES is left out,
+ * so its requests go to Laravel and every other group stays fake.
+ */
+export const handlerGroups = {
+  login: loginHandlers,
+  password: passwordHandlers,
+  join: joinRequestHandlers,
+  pharmacy: pharmacyHandlers,
+  staff: staffHandlers,
+  alerts: alertHandlers,
+  catalog: catalogHandlers,
+  imports: importHandlers,
+  purchases: purchaseHandlers,
+  stock: stockHandlers,
+  sales: salesHandlers,
+  customers: customerHandlers,
+  finance: financeHandlers,
+  dashboard: dashboardHandlers,
+  reports: reportHandlers,
+  assistant: assistantHandlers,
+  platform: platformHandlers,
+}
+
+export type HandlerGroup = keyof typeof handlerGroups
+
+/** Every fake endpoint. */
+export const handlers = Object.values(handlerGroups).flat()
+
+/** The fake endpoints, without the groups that are already live on Laravel. */
+export function fakeHandlers(live: readonly string[]) {
+  return Object.entries(handlerGroups)
+    .filter(([name]) => !live.includes(name))
+    .flatMap(([, group]) => group)
+}

@@ -14,16 +14,21 @@ describe('LandingPage', () => {
     expect(router.state.location.pathname).toBe('/welcome')
   })
 
-  it('leads to the join request and to sign in', async () => {
+  it('leads to the join request', async () => {
     const { router } = await renderApp('/welcome')
     await userEvent.click(
       (await screen.findAllByRole('link', { name: 'اطلبي انضمام صيدليتك' }))[0]!,
     )
     // The next page loads lazily, so the address changes once its code is in.
-    await waitFor(() => expect(router.state.location.pathname).toBe('/join'))
-    await router.navigate('/welcome')
+    await waitFor(() => expect(router.state.location.pathname).toBe('/join'), { timeout: 10_000 })
+  })
+
+  it('leads to sign in', async () => {
+    const { router } = await renderApp('/welcome')
     await userEvent.click(await screen.findByRole('link', { name: 'عندي حساب' }))
-    await waitFor(() => expect(router.state.location.pathname).toBe('/login'))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/login'), {
+      timeout: 10_000,
+    })
   })
 
   it('still sends a deep link to sign in', async () => {

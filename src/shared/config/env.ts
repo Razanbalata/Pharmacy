@@ -7,6 +7,16 @@ const envSchema = z.object({
     .enum(['true', 'false'])
     .default('true')
     .transform((value) => value === 'true'),
+  /** Fake-server groups already built in Laravel, comma separated (e.g. "login,staff"). */
+  VITE_LIVE_MODULES: z
+    .string()
+    .default('')
+    .transform((value) =>
+      value
+        .split(',')
+        .map((name) => name.trim())
+        .filter(Boolean),
+    ),
 })
 
 /** Settings read once from the environment file and checked, so a typo fails at start-up. */

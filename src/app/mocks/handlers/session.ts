@@ -18,7 +18,8 @@ function signedIn(role: MockRole) {
   return { ...user, pharmacy: { ...user.pharmacy, onboardingDone: db.onboarding.dismissed } }
 }
 
-export const sessionHandlers = [
+/** Piece 1-a: csrf cookie, login, current user, logout. */
+export const loginHandlers = [
   http.get(apiUrl('/sanctum/csrf-cookie'), () => new HttpResponse(null, { status: 204 })),
 
   http.get(apiUrl('/api/me'), () => {
@@ -56,7 +57,10 @@ export const sessionHandlers = [
     setMockRole(null)
     return new HttpResponse(null, { status: 204 })
   }),
+]
 
+/** Piece 1-b: forgot password. */
+export const passwordHandlers = [
   http.post(apiUrl('/api/password/otp'), async ({ request }) => {
     const body = (await request.json()) as { login: string }
     const role = findRole(body.login)
