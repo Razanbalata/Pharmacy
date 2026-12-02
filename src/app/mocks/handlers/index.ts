@@ -11,9 +11,9 @@ import { purchaseHandlers } from './purchases'
 import { salesHandlers } from './sales'
 import { stockHandlers } from './stock'
 import { joinRequestHandlers } from './join-requests'
-import { pharmacyHandlers } from './pharmacy'
+import { onboardingHandlers, pharmacyHandlers } from './pharmacy'
 import { loginHandlers, passwordHandlers } from './session'
-import { staffHandlers } from './staff'
+import { activityHandlers, settingsHandlers, staffHandlers } from './staff'
 
 /**
  * The fake endpoints, in groups. A group named in VITE_LIVE_MODULES is left out,
@@ -24,7 +24,10 @@ export const handlerGroups = {
   password: passwordHandlers,
   join: joinRequestHandlers,
   pharmacy: pharmacyHandlers,
+  onboarding: onboardingHandlers,
   staff: staffHandlers,
+  settings: settingsHandlers,
+  activity: activityHandlers,
   alerts: alertHandlers,
   catalog: catalogHandlers,
   imports: importHandlers,

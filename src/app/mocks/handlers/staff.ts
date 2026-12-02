@@ -84,7 +84,10 @@ export const staffHandlers = [
       return HttpResponse.json({ message: 'Not found.' }, { status: 404 })
     return HttpResponse.json({ data: { temporaryPassword: temporaryPassword() } })
   }),
+]
 
+/** The activity log. */
+export const activityHandlers = [
   http.get(apiUrl('/api/activity'), ({ request }) => {
     const query = new URL(request.url).searchParams
     const period = query.get('period') ?? 'today'
@@ -105,7 +108,10 @@ export const staffHandlers = [
     )
     return HttpResponse.json({ data: list })
   }),
+]
 
+/** Settings (GET is read by every role). */
+export const settingsHandlers = [
   http.get(apiUrl('/api/settings'), () => HttpResponse.json({ data: db.settings })),
 
   http.put(apiUrl('/api/settings'), async ({ request }) => {

@@ -1,12 +1,17 @@
 import '@testing-library/jest-dom/vitest'
 import { cleanup, configure } from '@testing-library/react'
 import { setupServer } from 'msw/node'
-import { afterAll, afterEach, beforeAll, beforeEach } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, vi } from 'vitest'
 import { resetDb } from '@/app/mocks/db'
 import { handlers } from '@/app/mocks/handlers'
 import { useCart } from '@/entities/cart'
 import { i18n } from '@/shared/i18n'
 import { useToastStore } from '@/shared/ui/toast'
+
+// The fake data is dated up to the afternoon of the design's day, so the tests live that evening.
+// Only the date is faked; it still moves forward, and timers stay real.
+vi.useFakeTimers({ toFake: ['Date'], shouldAdvanceTime: true })
+vi.setSystemTime(new Date('2026-11-24T18:00:00+02:00'))
 
 // A page may take more than the 1 s default to load on a slower machine; wait up to 5 s.
 configure({ asyncUtilTimeout: 5000 })

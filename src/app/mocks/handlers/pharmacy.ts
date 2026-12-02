@@ -39,7 +39,10 @@ export const pharmacyHandlers = [
   }),
 
   http.get(apiUrl('/api/cities'), () => HttpResponse.json({ data: db.cities })),
+]
 
+/** The getting-started checklist. */
+export const onboardingHandlers = [
   http.post(apiUrl('/api/onboarding/start'), async ({ request }) => {
     const body = (await request.json()) as { method: StartMethod }
     // Sample data counts as products imported, so the checklist moves on.
