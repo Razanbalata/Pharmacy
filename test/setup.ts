@@ -16,6 +16,9 @@ vi.setSystemTime(new Date('2026-11-24T18:00:00+02:00'))
 // A page may take more than the 1 s default to load on a slower machine; wait up to 5 s.
 configure({ asyncUtilTimeout: 5000 })
 
+// The page has no real layout to scroll; each new page asks to open at its top.
+window.scrollTo = () => {}
+
 /** The same fake server the browser uses, so tests and development see the same data. */
 export const server = setupServer(...handlers)
 

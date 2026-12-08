@@ -1,6 +1,7 @@
 import { http } from '@/shared/api'
 import type {
   ActivationInfo,
+  ApprovedJoinRequest,
   JoinRequest,
   JoinRequestInput,
   JoinRequestStatus,
@@ -45,8 +46,9 @@ export async function listJoinRequests(status: JoinRequestStatus | 'all'): Promi
   return response.data
 }
 
-export async function approveJoinRequest(id: number): Promise<JoinRequest> {
-  const response = await http.post<{ data: JoinRequest }>(
+/** Approves, or makes a fresh link for a request already approved (the old link stops working). */
+export async function approveJoinRequest(id: number): Promise<ApprovedJoinRequest> {
+  const response = await http.post<{ data: ApprovedJoinRequest }>(
     `/api/platform/join-requests/${id}/approve`,
   )
   return response.data
@@ -63,7 +65,10 @@ export async function rejectJoinRequest(id: number, reason: string): Promise<Joi
 }
 
 /** Platform owner adds a pharmacy by hand (e.g. after a phone call); it is approved at once. */
-export async function addPharmacyManually(input: JoinRequestInput): Promise<JoinRequest> {
-  const response = await http.post<{ data: JoinRequest }>('/api/platform/join-requests', input)
+export async function addPharmacyManually(input: JoinRequestInput): Promise<ApprovedJoinRequest> {
+  const response = await http.post<{ data: ApprovedJoinRequest }>(
+    '/api/platform/join-requests',
+    input,
+  )
   return response.data
 }

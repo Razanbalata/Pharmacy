@@ -26,6 +26,7 @@ const KIND_TONE = {
   count: 'warning',
   opening: 'neutral',
   import: 'brand',
+  supplierReturn: 'warning',
 } as const
 
 const selectClass = 'h-9 rounded-md border border-border-strong bg-surface-100 px-2 text-small'
@@ -77,6 +78,16 @@ export function MovementsPage() {
           className="tabular text-brand-strong hover:underline"
         >
           {entry.reference}
+        </Link>
+      )
+    }
+    if (entry.link?.type === 'supplier') {
+      return (
+        <Link
+          to={to(paths.supplierDetail, { id: entry.link.id })}
+          className="tabular text-brand-strong hover:underline"
+        >
+          <bdi dir="ltr">{entry.reference}</bdi>
         </Link>
       )
     }

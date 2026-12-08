@@ -324,7 +324,7 @@ export function BulkEditDrawer({ open, ids, onClose, onDone }: BulkEditDrawerPro
         {shown.length === 0 ? (
           <p className="text-small text-ink-muted">{t('products.bulk.nothing')}</p>
         ) : (
-          <div className="overflow-x-auto rounded-lg border border-border">
+          <div className="relative overflow-x-auto rounded-lg border border-border">
             <table className="w-full text-small">
               <caption className="sr-only">{t('products.bulk.preview')}</caption>
               <thead>

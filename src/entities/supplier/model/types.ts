@@ -36,11 +36,14 @@ export type StatementPeriod = (typeof STATEMENT_PERIODS)[number]
 export const PAYMENT_METHODS = ['cash', 'bank', 'cheque'] as const
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number]
 
-/** One line of the account: a purchase invoice raises what is owed, a payment lowers it. */
+/**
+ * One line of the account: a purchase invoice raises what is owed; a payment, or goods sent back,
+ * lowers it.
+ */
 export interface StatementLine {
   id: number
   date: string
-  kind: 'invoice' | 'payment'
+  kind: 'invoice' | 'payment' | 'return'
   /** PO number for an invoice; method for a payment. */
   reference: string
   /** For an invoice: the purchase order id, to open it. */
@@ -63,6 +66,8 @@ export interface SupplierStatement {
   lines: StatementLine[]
   purchases: number
   paid: number
+  /** Goods sent back in the period, at their cost. */
+  returned: number
   /** A draft order for this supplier, to finish and send. */
   draft: { id: number; number: string } | null
 }
@@ -82,4 +87,47 @@ export interface OpenInvoice {
   orderId: number
   number: string
   remaining: number
+}
+
+/** Why goods go back to the supplier. */
+export const SUPPLIER_RETURN_REASONS = [
+  'nearExpiry',
+  'expired',
+  'damaged',
+  'wrongItem',
+  'other',
+] as const
+export type SupplierReturnReason = (typeof SUPPLIER_RETURN_REASONS)[number]
+
+/** One batch going back: quantity in the product's first unit. */
+export interface SupplierReturnLineInput {
+  productId: number
+  batch: string
+  quantity: number
+}
+
+export interface SupplierReturnInput {
+  reason: SupplierReturnReason
+  note: string
+  lines: SupplierReturnLineInput[]
+}
+
+/** Goods sent back: they left stock at their cost, and the supplier's account went down by the total. */
+export interface SupplierReturn {
+  id: number
+  number: string
+  date: string
+  reason: SupplierReturnReason
+  note: string
+  total: number
+  user: string | null
+  lines: {
+    productId: number
+    name: string
+    batch: string | null
+    expiry: string | null
+    quantity: number
+    unitCost: number
+    amount: number
+  }[]
 }

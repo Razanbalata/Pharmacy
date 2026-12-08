@@ -3,6 +3,14 @@ import { z } from 'zod'
 const required = z.string().trim().min(1, 'validation.required')
 const whole = (min: number, max: number) =>
   z.coerce.number<string | number>().int().min(min).max(max)
+/** Shekels for one unit of a currency; empty means the till does not take it. */
+const rate = z
+  .union([z.string(), z.number(), z.null()])
+  .transform((value) => (value === null || String(value).trim() === '' ? null : Number(value)))
+  .refine(
+    (value) => value === null || (Number.isFinite(value) && value > 0 && value <= 1000),
+    'settings.rateInvalid',
+  )
 
 export const settingsSchema = z.object({
   profile: z.object({
@@ -20,6 +28,8 @@ export const settingsSchema = z.object({
     shiftsEnabled: z.boolean(),
     sellByUnit: z.boolean(),
     sellAtZero: z.boolean(),
+    requirePrescription: z.boolean(),
+    rates: z.object({ usd: rate, jod: rate }),
   }),
   stock: z.object({
     expiryAlertDays: whole(1, 730),

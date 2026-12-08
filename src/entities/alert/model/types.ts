@@ -42,6 +42,8 @@ export type AlertKind =
     }
   | { kind: 'orderPartial'; params: { orderId: number; number: string; supplier: string } }
   | { kind: 'trialEnding'; params: { days: number } }
+  /** A paid plan ends within a week; negative days once it has ended. */
+  | { kind: 'planEnding'; params: { days: number; plan: string } }
 
 export type Alert = AlertKind & {
   /** Stable for the same subject, e.g. "expiring:3", so read stays read. */

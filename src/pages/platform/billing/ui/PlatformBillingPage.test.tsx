@@ -1,6 +1,7 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { env } from '@/shared/config'
 import { renderApp } from '@test/render'
 
 async function row(name: string) {
@@ -20,6 +21,22 @@ describe('PlatformBillingPage', () => {
     await userEvent.type(price, '60')
     await userEvent.click(within(price.closest('form')!).getByRole('button', { name: 'حفظ السعر' }))
     expect(await screen.findByText('انحفظ سعر أساسية')).toBeInTheDocument()
+  })
+
+  it('saves where pharmacies transfer, and the pharmacy then sees it', async () => {
+    await renderApp('/platform/billing')
+    const details = await screen.findByLabelText('وين الصيدليات بتحول')
+    await userEvent.type(details, 'بنك فلسطين، حساب 12345')
+    await userEvent.click(screen.getByRole('button', { name: 'حفظ تفاصيل التحويل' }))
+    expect(
+      await screen.findByText('انحفظت تفاصيل التحويل، والصيدليات بتشوفها هلق'),
+    ).toBeInTheDocument()
+
+    localStorage.setItem('mockRole', 'manager')
+    const subscription = (await (await fetch(`${env.VITE_API_URL}/api/subscription`)).json()) as {
+      data: { transferDetails: string | null }
+    }
+    expect(subscription.data.transferDetails).toBe('بنك فلسطين، حساب 12345')
   })
 
   it('confirms a payment, and the pharmacy is on the paid plan', async () => {

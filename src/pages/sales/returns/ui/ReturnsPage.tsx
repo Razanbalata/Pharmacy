@@ -57,9 +57,7 @@ export function ReturnsPage() {
         {hasInvoice && invoice ? (
           <p className="flex flex-wrap items-center justify-between gap-3">
             <span className="tabular">
-              <bdi dir="ltr">
-                {invoice.number} · {date.format(new Date(invoice.at))}
-              </bdi>
+              <bdi dir="ltr">{invoice.number}</bdi> · <bdi>{date.format(new Date(invoice.at))}</bdi>
               {' · '}
               {t('returns.invoiceLine', {
                 customer: invoice.customer?.name ?? t('invoices.walkIn'),

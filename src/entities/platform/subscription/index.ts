@@ -3,5 +3,6 @@ export {
   confirmPayment,
   rejectPayment,
   setPlanPrice,
+  setTransferDetails,
   subscriptionQueries,
 } from './api/subscription-api'

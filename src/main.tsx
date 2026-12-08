@@ -10,6 +10,13 @@ async function enableMocks(): Promise<void> {
   await startMockServer()
 }
 
+// The built app keeps itself on the device, so the till opens without a connection (public/sw.js).
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    void navigator.serviceWorker.register('/sw.js').catch(() => undefined)
+  })
+}
+
 const rootElement = document.getElementById('root')
 if (!rootElement) throw new Error('Root element #root not found')
 

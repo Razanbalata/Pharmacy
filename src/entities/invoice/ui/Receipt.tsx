@@ -84,10 +84,30 @@ export function Receipt({ invoice, pharmacy, returnDays }: ReceiptProps) {
             <span>{formatMoney(invoice.payment.received)}</span>
           </p>
         )}
+        {invoice.payment.foreign && (
+          <p className={row}>
+            <span>
+              {t('receipt.foreign', {
+                amount: formatMoney(invoice.payment.foreign.amount),
+                currency: invoice.payment.foreign.currency,
+              })}
+            </span>
+            <span>{t('receipt.rate', { rate: formatMoney(invoice.payment.foreign.rate) })}</span>
+          </p>
+        )}
         {invoice.payment.bank > 0 && (
           <p className={row}>
             <span>{t('receipt.bank')}</span>
             <span>{formatMoney(invoice.payment.bank)}</span>
+          </p>
+        )}
+        {(invoice.payment.payer ?? 0) > 0 && (
+          <p className={row}>
+            <span>
+              {t('receipt.payer', { name: invoice.payer?.name ?? '' })}
+              {invoice.payer?.member ? ` · ${invoice.payer.member}` : ''}
+            </span>
+            <span>{formatMoney(invoice.payment.payer ?? 0)}</span>
           </p>
         )}
         {invoice.payment.credit > 0 && (

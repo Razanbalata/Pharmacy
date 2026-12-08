@@ -1,3 +1,4 @@
+import type { PrescriptionRecord } from '@/entities/dispensing/prescription'
 import { http, HttpResponse } from 'msw'
 import type { HoldInput, Invoice, InvoiceSummary, SaleInput } from '@/entities/invoice'
 import type { ReturnInput } from '@/entities/sale-return'
@@ -5,6 +6,8 @@ import type { CloseShiftInput, Shift } from '@/entities/shift'
 import { matchesSearch } from '@/shared/lib/arabic-search'
 import { roundMoney } from '@/shared/lib/money'
 import { apiUrl } from '../api-url'
+import { addPayerEntry } from './payers'
+import { refillsAfterSale } from './refills'
 import { db } from '../db'
 import { addCustomerEntry, debtOf } from './customers'
 import { mockRole, users } from '../fixtures'
@@ -78,6 +81,13 @@ export function shiftSummary(shift: StoredShift) {
       .filter((expense) => expense.source === 'drawer' && expense.shiftNumber === shift.number)
       .reduce((total, expense) => total + expense.amount, 0),
   )
+  const foreign = invoices.filter((invoice) => invoice.payment.foreign)
+  const paidInForeign = sum((invoice) => (invoice.payment.foreign ? invoice.payment.received : 0))
+  const foreignCash: Record<string, number> = {}
+  for (const invoice of foreign) {
+    const { currency, amount } = invoice.payment.foreign!
+    foreignCash[currency] = roundMoney((foreignCash[currency] ?? 0) + amount)
+  }
   return {
     shift: shiftView(shift),
     invoiceCount: invoices.length,
@@ -88,8 +98,16 @@ export function shiftSummary(shift: StoredShift) {
     supplierPayments,
     debtPayments,
     expenses,
+    paidInForeign,
+    foreignCash,
     expectedCash: roundMoney(
-      shift.openingCash + cashSales + debtPayments - cashRefunds - supplierPayments - expenses,
+      shift.openingCash +
+        cashSales -
+        paidInForeign +
+        debtPayments -
+        cashRefunds -
+        supplierPayments -
+        expenses,
     ),
     heldCount: db.held.length,
   }
@@ -121,6 +139,8 @@ function invoiceView(invoice: StoredInvoice): Invoice {
     status: invoice.status,
     profit: seesCost ? roundMoney(invoice.total - cost) : null,
     log: invoice.log,
+    prescription: invoice.prescription ?? null,
+    payer: invoice.payer ?? null,
   }
 }
 
@@ -264,8 +284,23 @@ export const salesHandlers = [
       return invalid('discount', 'overLimit')
     }
     const total = roundMoney(subtotal - discount)
-    const { method, cash, bank, credit, received } = input.payment
-    if (roundMoney(cash + bank + credit) !== total) return invalid('payment', 'mismatch')
+    const { method, cash, bank, credit } = input.payment
+    let received = input.payment.received
+    const currency = input.payment.currency
+    const rate =
+      currency === 'USD'
+        ? db.settings.sale.rates.usd
+        : currency === 'JOD'
+          ? db.settings.sale.rates.jod
+          : null
+    if (currency && !rate) return invalid('payment.currency', 'noRate')
+    if (currency && rate) received = roundMoney((input.payment.foreign ?? 0) * rate)
+    const payerPart = roundMoney(input.payment.payer ?? 0)
+    const payer =
+      payerPart > 0 ? db.payers.find((item) => item.id === input.payerId && item.active) : undefined
+    if (payerPart > 0 && !payer) return invalid('payerId', 'required')
+    if (roundMoney(cash + bank + credit + payerPart) !== total)
+      return invalid('payment', 'mismatch')
     if (method === 'cash' && received < cash) return invalid('payment.received', 'short')
     const customer = db.customers.find((item) => item.id === input.customerId)
     if (credit > 0) {
@@ -276,6 +311,11 @@ export const salesHandlers = [
         if (user.role !== 'manager')
           return HttpResponse.json({ message: 'Forbidden.' }, { status: 403 })
       }
+    }
+
+    const needsPrescription = plan.some((item) => item.product.prescription)
+    if (needsPrescription && db.settings.sale.requirePrescription && !input.prescription) {
+      return invalid('prescription', 'required')
     }
 
     const id = Math.max(0, ...db.invoices.map((item) => item.id)) + 1
@@ -332,6 +372,21 @@ export const salesHandlers = [
       id,
       number,
       at,
+      ...(payer
+        ? { payer: { id: payer.id, name: payer.name, member: input.payerMember?.trim() || null } }
+        : {}),
+      ...(input.prescription
+        ? {
+            prescription: {
+              id,
+              doctor: input.prescription.doctor.trim(),
+              patient: input.prescription.patient.trim(),
+              patientPhone: input.prescription.patientPhone.replace(/\D/g, '') || null,
+              note: input.prescription.note.trim(),
+              hasImage: false,
+            },
+          }
+        : {}),
       shiftNumber: shift.number,
       customerId: customer?.id ?? null,
       cashierId: user.id,
@@ -346,12 +401,34 @@ export const salesHandlers = [
         bank,
         credit,
         received,
+        ...(payerPart > 0 ? { payer: payerPart } : {}),
+        ...(currency && rate
+          ? { foreign: { currency, amount: input.payment.foreign ?? 0, rate } }
+          : {}),
         change: roundMoney(Math.max(0, received - cash)),
       },
       status: 'completed',
       log: [{ at, text: `أنشأها ${user.name}` }],
     }
     db.invoices.push(invoice)
+    if (customer)
+      refillsAfterSale(
+        customer.id,
+        plan.map((item) => item.product.id),
+      )
+    if (payer) {
+      addPayerEntry({
+        payerId: payer.id,
+        kind: 'claim',
+        reference: number,
+        invoiceId: id,
+        member: input.payerMember?.trim() || null,
+        method: null,
+        detail: user.name,
+        debit: payerPart,
+        credit: 0,
+      })
+    }
     return HttpResponse.json({ data: invoiceView(invoice) }, { status: 201 })
   }),
 
@@ -397,6 +474,60 @@ export const salesHandlers = [
     const number = (new URL(request.url).searchParams.get('number') ?? '').replace(/\D/g, '')
     const invoice = db.invoices.find((item) => item.id === Number(number))
     return invoice ? HttpResponse.json({ data: invoiceView(invoice) }) : notFound()
+  }),
+
+  http.get(apiUrl('/api/prescriptions'), ({ request }) => {
+    const query = new URL(request.url).searchParams
+    const search = (query.get('search') ?? '').trim()
+    const since = Date.parse(`${db.today}T23:59:59Z`) - Number(query.get('days') ?? 30) * DAY_MS
+    const list: PrescriptionRecord[] = db.invoices
+      .filter((invoice) => invoice.prescription && Date.parse(invoice.at) >= since)
+      .map((invoice) => {
+        const rx = invoice.prescription!
+        return {
+          ...rx,
+          date: invoice.at.slice(0, 10),
+          at: invoice.at,
+          invoice: { id: invoice.id, number: invoice.number },
+          items: invoice.lines
+            .filter((line) => db.products.find((item) => item.id === line.productId)?.prescription)
+            .map((line) => line.name),
+          user: invoice.cashier,
+        }
+      })
+      .filter(
+        (item) =>
+          !search ||
+          [item.doctor, item.patient, item.patientPhone ?? '', item.invoice?.number ?? ''].some(
+            (value) => value.includes(search),
+          ),
+      )
+      .sort((a, b) => b.at.localeCompare(a.at))
+    return HttpResponse.json({ data: list })
+  }),
+
+  http.get(apiUrl('/api/prescriptions/:id/image'), ({ params }) => {
+    const invoice = db.invoices.find((item) => item.prescription?.id === Number(params.id))
+    if (!invoice?.prescription?.hasImage) return notFound()
+    return new HttpResponse(new Uint8Array([137, 80, 78, 71]), {
+      headers: { 'Content-Type': 'image/png' },
+    })
+  }),
+
+  http.post(apiUrl('/api/prescriptions/:id/image'), ({ params }) => {
+    const invoice = db.invoices.find((item) => item.prescription?.id === Number(params.id))
+    if (!invoice?.prescription) return notFound()
+    invoice.prescription.hasImage = true
+    return HttpResponse.json({
+      data: {
+        ...invoice.prescription,
+        date: invoice.at.slice(0, 10),
+        at: invoice.at,
+        invoice: { id: invoice.id, number: invoice.number },
+        items: [],
+        user: invoice.cashier,
+      },
+    })
   }),
 
   http.get(apiUrl('/api/invoices/:id'), ({ params }) => {

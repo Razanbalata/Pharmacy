@@ -11,6 +11,15 @@ export interface PharmacySummary {
   planEndsAt: string
   /** False until the manager finishes or hides the getting-started checklist. */
   onboardingDone: boolean
+  /**
+   * active: works normally. lapsed: the plan ended more than graceDays ago; it can read its data and
+   * pay, nothing else. suspended: stopped by the platform; the same until it is reopened.
+   */
+  status?: 'active' | 'lapsed' | 'suspended'
+  /** Days the pharmacy keeps working after its plan ends, to pay in time. */
+  graceDays?: number
+  /** Pages that only show in the menu once used. */
+  uses?: { prescriptions: boolean; payers: boolean }
 }
 
 /** Someone who works in a pharmacy. */
@@ -23,6 +32,8 @@ export interface CurrentUser {
   discountLimit: number | null
   /** The extras the manager gave this person (see staff). The manager has them all. */
   permissions: { sellOnCredit: boolean; seePurchasePrice: boolean; approveCounts: boolean }
+  /** On a temporary password from the manager: has to choose their own before anything else. */
+  mustChangePassword: boolean
   pharmacy: PharmacySummary
 }
 

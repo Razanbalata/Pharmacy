@@ -24,6 +24,14 @@ describe('JoinPage', () => {
     expect(screen.getByText('لازم توافقي على الشروط')).toBeInTheDocument()
   })
 
+  it('lets the pharmacy read the terms and privacy policy in a new tab', async () => {
+    await renderApp('/join')
+    const terms = await screen.findByRole('link', { name: 'شروط الاستخدام' })
+    expect(terms).toHaveAttribute('href', '/terms')
+    expect(terms).toHaveAttribute('target', '_blank')
+    expect(screen.getByRole('link', { name: 'سياسة الخصوصية' })).toHaveAttribute('href', '/privacy')
+  })
+
   it('sends the request and shows the reference and the number it goes to', async () => {
     await renderApp('/join')
     await fill('0568 123 456')

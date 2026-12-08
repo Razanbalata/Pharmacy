@@ -3,7 +3,7 @@ import type { landingAr } from './landing.ar'
 export const landingEn: typeof landingAr = {
   landing: {
     nav: { features: 'Features', how: 'How it works', roles: 'Who it is for', login: 'Sign in' },
-    badge: 'Built for pharmacies in Gaza · Keeps working offline',
+    badge: 'Built for pharmacies in Gaza · Simple and in Arabic',
     title: 'Your whole pharmacy on one screen,',
     titleAccent: 'from the sale to the last pill in stock',
     sub: 'PharmaSmart replaces the notebook and the spreadsheet: fast barcode sales, alerts before medicine expires, tidy customer debts, and reports that show your real profit.',
@@ -71,7 +71,7 @@ export const landingEn: typeof landingAr = {
     },
     offlineTitle: 'Internet down? Sales go on',
     offlineText:
-      'Invoices are saved on the device and upload by themselves when the connection is back. A backup runs every day.',
+      'Sales are saved on the device and upload by themselves when the connection is back. A backup runs every day.',
     ctaTitle: 'Ready to retire the notebook?',
     ctaText: 'Send your request today, and start the free trial once it is accepted.',
     footer: 'Pharmacy management system',

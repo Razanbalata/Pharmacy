@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { logout } from '@/entities/session'
 import { paths } from '@/shared/config'
+import { OFFLINE_PREFIX, removeStored } from '@/shared/lib/offline'
 import { LogOut } from 'lucide-react'
 
 /** Ends the session and clears every cached answer, so the next person sees nothing of it. */
@@ -14,6 +15,7 @@ export function LogoutButton() {
     mutationFn: logout,
     onSettled: () => {
       queryClient.clear()
+      removeStored(OFFLINE_PREFIX)
       void navigate(paths.login, { replace: true })
     },
   })

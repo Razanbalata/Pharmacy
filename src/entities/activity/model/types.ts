@@ -6,6 +6,7 @@ export const ACTIVITY_EVENTS = [
   'settingsChanged',
   'bulkEdit',
   'damage',
+  'supplierReturn',
   'returnApproved',
   'countStarted',
   'login',

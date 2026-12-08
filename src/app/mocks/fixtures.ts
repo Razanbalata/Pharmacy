@@ -10,6 +10,9 @@ const pharmacy: CurrentUser['pharmacy'] = {
   plan: 'trial',
   planEndsAt: '2026-12-12',
   onboardingDone: false,
+  status: 'active',
+  graceDays: 3,
+  uses: { prescriptions: false, payers: false },
 }
 
 export const users = {
@@ -20,6 +23,7 @@ export const users = {
     role: 'manager',
     discountLimit: null,
     permissions: { sellOnCredit: true, seePurchasePrice: true, approveCounts: true },
+    mustChangePassword: false,
     pharmacy,
   },
   pharmacist: {
@@ -29,6 +33,7 @@ export const users = {
     role: 'pharmacist',
     discountLimit: 10,
     permissions: { sellOnCredit: true, seePurchasePrice: true, approveCounts: true },
+    mustChangePassword: false,
     pharmacy,
   },
   cashier: {
@@ -38,6 +43,7 @@ export const users = {
     role: 'cashier',
     discountLimit: 5,
     permissions: { sellOnCredit: false, seePurchasePrice: false, approveCounts: false },
+    mustChangePassword: false,
     pharmacy,
   },
   platform: {

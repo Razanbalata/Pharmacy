@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 import {
   CityPicker,
   pharmacyQueries,
@@ -11,6 +12,7 @@ import {
   type PharmacyProfile,
   type PharmacySettings,
 } from '@/entities/pharmacy'
+import { paths } from '@/shared/config'
 import { useErrorText } from '@/shared/lib/forms'
 import { Button } from '@/shared/ui/button'
 import { Field, Input, Textarea } from '@/shared/ui/field'
@@ -271,6 +273,48 @@ export function SettingsForm({ profile, settings, children, header, nav }: Setti
               htmlFor="sale.sellAtZero"
             >
               <Switch id="sale.sellAtZero" {...register('sale.sellAtZero')} />
+            </SettingRow>
+            <SettingRow
+              label={t('settings.requirePrescription')}
+              hint={t('settings.requirePrescriptionHint')}
+              htmlFor="sale.requirePrescription"
+            >
+              <Switch id="sale.requirePrescription" {...register('sale.requirePrescription')} />
+            </SettingRow>
+            <SettingRow
+              label={t('settings.rates')}
+              hint={t('settings.ratesHint')}
+              htmlFor="sale.rates.usd"
+            >
+              <span className="flex flex-col gap-2">
+                {(['usd', 'jod'] as const).map((currency) => (
+                  <span key={currency} className="flex items-center gap-2">
+                    <span className="w-16 text-small text-ink-muted">
+                      {t(`settings.rateOne.${currency}`)}
+                    </span>
+                    <Input
+                      id={`sale.rates.${currency}`}
+                      {...register(`sale.rates.${currency}`)}
+                      inputMode="decimal"
+                      aria-label={t(`settings.rateLabel.${currency}`)}
+                      aria-invalid={formState.errors.sale?.rates?.[currency] ? true : undefined}
+                      className="tabular w-24"
+                    />
+                    <span className="text-small text-ink-muted">{t('settings.shekel')}</span>
+                  </span>
+                ))}
+                {(formState.errors.sale?.rates?.usd || formState.errors.sale?.rates?.jod) && (
+                  <span className="text-small text-danger">{t('settings.rateInvalid')}</span>
+                )}
+              </span>
+            </SettingRow>
+            <SettingRow label={t('settings.payers')} hint={t('settings.payersHint')}>
+              <Link
+                to={paths.payers}
+                className="text-small font-semibold text-brand-strong hover:underline"
+              >
+                {t('settings.payersLink')}
+              </Link>
             </SettingRow>
           </SettingsSection>
 

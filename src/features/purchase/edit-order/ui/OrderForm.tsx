@@ -215,10 +215,8 @@ export function OrderForm({
               </span>
               {supplier.lastOrder && (
                 <span>
-                  {t('purchases.form.lastOrder')}{' '}
-                  <bdi dir="ltr">
-                    {supplier.lastOrder.number} · {date.format(new Date(supplier.lastOrder.date))}
-                  </bdi>
+                  {t('purchases.form.lastOrder')} <bdi dir="ltr">{supplier.lastOrder.number}</bdi> ·{' '}
+                  <bdi>{date.format(new Date(supplier.lastOrder.date))}</bdi>
                 </span>
               )}
             </p>
@@ -254,18 +252,28 @@ export function OrderForm({
                 type="search"
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Escape') setSearch('')
+                  if (event.key !== 'Enter') return
+                  event.preventDefault()
+                  const first = search.trim().length >= 2 ? found.data?.data[0] : undefined
+                  if (first) void addProduct(first.id)
+                }}
                 placeholder={t('purchases.form.addProduct')}
                 aria-label={t('purchases.form.addProduct')}
                 className="h-9"
               />
               {search.trim().length >= 2 && (found.data?.data.length ?? 0) > 0 && (
                 <ul className="absolute inset-x-0 top-full z-10 mt-1 overflow-hidden rounded-md border border-border bg-surface-100 shadow-card">
-                  {found.data?.data.map((product) => (
+                  {found.data?.data.map((product, index) => (
                     <li key={product.id}>
                       <button
                         type="button"
                         onClick={() => void addProduct(product.id)}
-                        className="w-full px-3 py-2 text-start hover:bg-surface-200"
+                        className={cn(
+                          'w-full px-3 py-2 text-start hover:bg-surface-200',
+                          index === 0 && 'bg-surface-200',
+                        )}
                       >
                         + <bdi>{product.name}</bdi>
                       </button>
@@ -281,7 +289,7 @@ export function OrderForm({
               {t('purchases.form.empty')}
             </p>
           ) : (
-            <div className="overflow-x-auto">
+            <div className="relative overflow-x-auto">
               <table className="w-full text-body">
                 <caption className="sr-only">{t('purchases.form.columns.product')}</caption>
                 <thead>

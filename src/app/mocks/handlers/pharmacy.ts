@@ -39,7 +39,64 @@ export const pharmacyHandlers = [
   }),
 
   http.get(apiUrl('/api/cities'), () => HttpResponse.json({ data: db.cities })),
+
+  http.get(apiUrl('/api/subscription'), () =>
+    HttpResponse.json({
+      data: {
+        plan: 'trial',
+        planEndsAt: '2026-12-12',
+        plans: (['basic', 'pro', 'yearly'] as const).map((key) => ({
+          key,
+          price: db.planPrices[key],
+          per: key === 'yearly' ? 'year' : 'month',
+        })),
+        transferDetails: db.transferDetails,
+        payments: ownPayments(),
+      },
+    }),
+  ),
+
+  http.post(apiUrl('/api/subscription/payments'), async ({ request }) => {
+    const form = await request.formData()
+    const plan = String(form.get('plan')) as 'basic' | 'pro' | 'yearly'
+    const invalid = (field: string, code: string) =>
+      HttpResponse.json(
+        { message: 'The given data was invalid.', errors: { [field]: [code] } },
+        { status: 422 },
+      )
+    if (!form.get('receipt')) return invalid('receipt', 'required')
+    if (db.planPrices[plan] === null) return invalid('plan', 'noPrice')
+    if (ownPayments().some((payment) => payment.status === 'pending'))
+      return invalid('plan', 'pendingExists')
+    const payment = {
+      id: Math.max(0, ...db.subscriptionPayments.map((item) => item.id)) + 1,
+      date: new Date().toISOString(),
+      pharmacy: { id: db.profile.id, name: db.profile.name },
+      plan,
+      amount: db.planPrices[plan],
+      method: String(form.get('method')),
+      receiptUrl: null,
+      status: 'pending' as const,
+      rejectionReason: null,
+    }
+    db.subscriptionPayments.push(payment)
+    const { pharmacy: _pharmacy, ...own } = payment
+    return HttpResponse.json({ data: own }, { status: 201 })
+  }),
 ]
+
+/** The payments of the signed-in pharmacy, newest first, without the pharmacy on each. */
+function ownPayments() {
+  return db.subscriptionPayments
+    .filter((payment) => payment.pharmacy.id === db.profile.id)
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .map(({ pharmacy: _pharmacy, ...payment }) => ({
+      ...payment,
+      number: `SUB-${String(payment.id).padStart(5, '0')}`,
+      confirmedAt: db.paymentPeriods[payment.id]?.confirmedAt ?? null,
+      paidUntil: db.paymentPeriods[payment.id]?.paidUntil ?? null,
+    }))
+}
 
 /** The getting-started checklist. */
 export const onboardingHandlers = [

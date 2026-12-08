@@ -32,4 +32,6 @@ export interface Billing {
   plans: PlanInfo[]
   payments: SubscriptionPayment[]
   pending: number
+  /** Where pharmacies send the money; shown to them when they pay. */
+  transferDetails: string | null
 }

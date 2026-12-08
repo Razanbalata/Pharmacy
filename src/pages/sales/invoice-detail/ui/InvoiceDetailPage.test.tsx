@@ -24,7 +24,7 @@ describe('InvoiceDetailPage', () => {
     localStorage.setItem('mockRole', 'cashier')
     await renderApp('/sales/invoices/241')
     await screen.findByRole('heading', { name: 'INV-000241' })
-    expect(screen.getByText('مخفي')).toBeInTheDocument()
+    expect(screen.queryByText('الربح')).not.toBeInTheDocument()
     expect(screen.getByText('نقدي 60.00 · تطبيق 43.00 · آجل 0.00')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'إرسال واتساب' })).toHaveAttribute(
       'href',

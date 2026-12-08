@@ -9,6 +9,8 @@
 | `auth/join/`                     | `/join`                                | طلب الانضمام للصيدليات الجديدة                                           |
 | `auth/activate/`                 | `/activate/:token`                     | تفعيل الحساب من رابط الواتساب واختيار كلمة المرور                        |
 | `auth/forgot-password/`          | `/forgot-password`                     | استرجاع كلمة المرور بتلات خطوات                                          |
+| `auth/change-password/`          | `/change-password`                     | الموظف بيختار كلمة مروره بدل المؤقتة، قبل أي شاشة تانية                  |
+| `legal/`                         | `/terms` و `/privacy`                  | شروط الاستخدام وسياسة الخصوصية، صفحتين عامتين                            |
 | `setup/`                         | `/setup`                               | تجهيز الصيدلية بعد التفعيل وطريقة البداية                                |
 | `getting-started/`               | `/getting-started`                     | قائمة البداية: ست خطوات لحد ما الصيدلية تشتغل                            |
 | `platform/requests/`             | `/platform/requests`                   | طلبات الانضمام بلوحة صاحبة المنصة                                        |
@@ -38,10 +40,14 @@
 | `sales/invoice-detail/`          | `/sales/invoices/:id`                  | تفاصيل الفاتورة والربح والسجل، وإعادة الطباعة                            |
 | `sales/shift/`                   | `/sales/shift`                         | فتح الوردية بعدّ الدرج، أو إغلاقها بملخص النقد                            |
 | `sales/returns/`                 | `/sales/returns`                       | مرتجع من فاتورة: الكميات والسبب ووجهة الصنف وطريقة الاسترداد             |
+| `sales/prescriptions/`           | `/sales/prescriptions`                 | سجل الوصفات: المريض والدكتور والأدوية والفاتورة والصورة                  |
 | `customers/list/`                | `/customers`                           | الزبائن والديون: الملخص والفلاتر والتسديد والتذكير والتصدير              |
+| `customers/refills/`             | `/customers/refills`                   | مواعيد الأدوية المزمنة: مين قرب يخلص دواه، وتذكيره واتساب                |
 | `customers/statement/`           | `/customers/:id`                       | كشف حساب الزبون بفترة، والأدوية اللي بيشتريها، والملاحظات                |
 | `finance/shifts/`                | `/finance/shifts`                      | سجل الورديات: المتوقع والفعلي والفرق، بفلاتر                             |
 | `finance/expenses/`              | `/finance/expenses`                    | المصاريف: إضافة، ومجموع الشهر حسب النوع، والسجل                          |
+| `finance/payers/`                | `/finance/payers`                      | جهات التأمين: النسبة والمستحق على كل جهة والتسديد                        |
+| `finance/payer-statement/`       | `/finance/payers/:id`                  | حساب جهة: المطالبات والتسديدات والمرتجعات                                |
 | `dashboard/`                     | `/`                                    | لوحة التحكم: للمديرة الأرقام والاتجاه، وللصيدلي المهام، وللكاشير مبيعاته |
 | `alerts/`                        | `/alerts`                              | مركز التنبيهات: مجموعات، فلتر، تعليم الكل مقروء                          |
 | `reports/`                       | `/reports?tab=&period=`                | التقارير الأربعة: المبيعات والأرباح والمخزون والديون                     |

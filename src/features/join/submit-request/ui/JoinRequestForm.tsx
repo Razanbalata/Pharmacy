@@ -5,6 +5,7 @@ import { Controller, useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { submitJoinRequest } from '@/entities/platform/join-request'
 import { CityPicker } from '@/entities/pharmacy'
+import { paths } from '@/shared/config'
 import { applyServerErrors, useErrorText } from '@/shared/lib/forms'
 import { Button } from '@/shared/ui/button'
 import { Field, Input } from '@/shared/ui/field'
@@ -109,6 +110,24 @@ export function JoinRequestForm({ onSent }: JoinRequestFormProps) {
           />
           {t('auth.join.terms')}
         </label>
+        <p className="flex flex-wrap gap-3 ps-7 text-small">
+          <a
+            href={paths.terms}
+            target="_blank"
+            rel="noreferrer"
+            className="text-brand hover:underline"
+          >
+            {t('legal.otherTerms')}
+          </a>
+          <a
+            href={paths.privacy}
+            target="_blank"
+            rel="noreferrer"
+            className="text-brand hover:underline"
+          >
+            {t('legal.otherPrivacy')}
+          </a>
+        </p>
         {formState.errors.terms && (
           <p className="text-small text-danger">{errorText(formState.errors.terms.message)}</p>
         )}

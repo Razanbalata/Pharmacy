@@ -187,7 +187,7 @@ export function ImportWizard({ productsLink }: ImportWizardProps) {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="overflow-x-auto rounded-lg border border-border bg-surface-100 shadow-card px-4 py-3">
+      <div className="relative overflow-x-auto rounded-lg border border-border bg-surface-100 shadow-card px-4 py-3">
         <Steps
           current={step}
           steps={[
@@ -294,7 +294,7 @@ export function ImportWizard({ productsLink }: ImportWizardProps) {
               })}
             </p>
           </div>
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className="w-full text-body">
               <caption className="sr-only">{t('products.import.stepMap')}</caption>
               <thead>
@@ -418,7 +418,7 @@ export function ImportWizard({ productsLink }: ImportWizardProps) {
               </ul>
 
               {preview.issues.length > 0 && (
-                <div className="overflow-x-auto rounded-md border border-border">
+                <div className="relative overflow-x-auto rounded-md border border-border">
                   <table className="w-full text-body">
                     <caption className="sr-only">{t('products.import.problem')}</caption>
                     <thead>
@@ -509,7 +509,7 @@ export function ImportWizard({ productsLink }: ImportWizardProps) {
               )}
               <div className="flex gap-2">
                 <Button
-                  disabled={preview.ready === 0 || run.isPending || check.isFetching}
+                  disabled={preview.ready === 0 || run.isPending}
                   onClick={() => run.mutate()}
                 >
                   {t('products.import.run', { count: preview.ready })}

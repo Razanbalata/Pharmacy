@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { invoiceQueries } from '@/entities/invoice'
 import { closeShift, shiftQueries, type ShiftSummary } from '@/entities/shift'
 import { cn } from '@/shared/lib/cn'
+import { outbox, useOutboxEntries } from '@/shared/lib/offline'
 import { formatMoney, roundMoney } from '@/shared/lib/money'
 import { Button } from '@/shared/ui/button'
 import { Field, Input, Textarea } from '@/shared/ui/field'
@@ -23,6 +24,8 @@ export function CloseShiftForm({ onClosed, onShowHeld }: CloseShiftFormProps) {
   const [counted, setCounted] = useState('')
   const [note, setNote] = useState('')
   const [noteError, setNoteError] = useState<string | undefined>()
+  // Sales made offline are not in the expected cash yet: closing now would show a false shortage.
+  const waiting = useOutboxEntries(outbox).length
 
   const close = useMutation({
     mutationFn: () => closeShift({ countedCash: Number(counted), note: note.trim() }),
@@ -64,6 +67,7 @@ export function CloseShiftForm({ onClosed, onShowHeld }: CloseShiftFormProps) {
     ['debtPayments', summary.debtPayments, null, 1],
     ['bankSales', summary.bankSales, t('shift.lines.bankNote'), 0],
     ['creditSales', summary.creditSales, t('shift.lines.creditNote'), 0],
+    ['paidInForeign', summary.paidInForeign ?? 0, t('shift.lines.paidInForeignNote'), -1],
     ['cashRefunds', summary.cashRefunds, null, -1],
     ['supplierPayments', summary.supplierPayments, null, -1],
     ['expenses', summary.expenses, null, -1],
@@ -71,7 +75,8 @@ export function CloseShiftForm({ onClosed, onShowHeld }: CloseShiftFormProps) {
 
   // Debt paid in cash and drawer expenses only show on the shifts that had some.
   const shown = lines.filter(
-    ([key, amount]) => (key !== 'debtPayments' && key !== 'expenses') || amount > 0,
+    ([key, amount]) =>
+      (key !== 'debtPayments' && key !== 'expenses' && key !== 'paidInForeign') || amount > 0,
   )
 
   return (
@@ -122,6 +127,16 @@ export function CloseShiftForm({ onClosed, onShowHeld }: CloseShiftFormProps) {
           <dt>{t('shift.expected')}</dt>
           <dd className="tabular font-display text-title">{formatMoney(summary.expectedCash)} ₪</dd>
         </div>
+        {Object.entries(summary.foreignCash ?? {}).map(([currency, amount]) => (
+          <div key={currency} className="flex items-center justify-between px-3 py-2 text-small">
+            <dt>{t('shift.foreignInDrawer')}</dt>
+            <dd className="tabular font-semibold">
+              <bdi dir="ltr">
+                {formatMoney(amount)} {t(`shift.currency.${currency as 'USD' | 'JOD'}`)}
+              </bdi>
+            </dd>
+          </div>
+        ))}
       </dl>
 
       <Field label={t('shift.counted')}>
@@ -176,10 +191,15 @@ export function CloseShiftForm({ onClosed, onShowHeld }: CloseShiftFormProps) {
         </Field>
       )}
 
+      {waiting > 0 && (
+        <p role="alert" className="rounded-md bg-warning-soft px-3 py-2 text-small text-warning">
+          {t('shift.offlineWaiting', { count: waiting })}
+        </p>
+      )}
       <Button
         type="submit"
         size="lg"
-        disabled={!hasCount || summary.heldCount > 0 || close.isPending}
+        disabled={!hasCount || summary.heldCount > 0 || waiting > 0 || close.isPending}
       >
         {t('shift.close')}
       </Button>

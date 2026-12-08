@@ -201,6 +201,7 @@ export const platformHandlers = [
         plans,
         payments,
         pending: payments.filter((item) => item.status === 'pending').length,
+        transferDetails: db.transferDetails,
       },
     })
   }),
@@ -211,6 +212,15 @@ export const platformHandlers = [
     const { price } = (await request.json()) as { price: number }
     if (!(price > 0)) return invalid('price', 'positive')
     db.planPrices[plan] = price
+    return new HttpResponse(null, { status: 204 })
+  }),
+
+  http.put(apiUrl('/api/platform/billing/transfer'), async ({ request }) => {
+    if (!owner()) return forbidden()
+    const { details } = (await request.json()) as { details?: string }
+    const text = (details ?? '').trim()
+    if (text.length > 1000) return invalid('details', 'tooLong')
+    db.transferDetails = text === '' ? null : text
     return new HttpResponse(null, { status: 204 })
   }),
 
@@ -233,6 +243,10 @@ export const platformHandlers = [
     })
     payment.status = 'confirmed'
     if (payment.amount === null) payment.amount = db.planPrices[payment.plan]
+    db.paymentPeriods[payment.id] = {
+      confirmedAt: new Date().toISOString(),
+      paidUntil: item.endsAt,
+    }
     return HttpResponse.json({ data: payment })
   }),
 

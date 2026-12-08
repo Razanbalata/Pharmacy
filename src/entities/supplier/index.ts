@@ -9,13 +9,19 @@ export type {
   SupplierPaymentInput,
   SuppliersSummary,
   SupplierStatement,
+  SupplierReturn,
+  SupplierReturnInput,
+  SupplierReturnLineInput,
+  SupplierReturnReason,
 } from './model/types'
-export { PAYMENT_METHODS, STATEMENT_PERIODS } from './model/types'
+export { PAYMENT_METHODS, STATEMENT_PERIODS, SUPPLIER_RETURN_REASONS } from './model/types'
 export {
   createSupplier,
+  createSupplierReturn,
   getStatement,
   listOpenInvoices,
   listSupplierOptions,
+  listSupplierReturns,
   listSuppliers,
   recordSupplierPayment,
   supplierQueries,

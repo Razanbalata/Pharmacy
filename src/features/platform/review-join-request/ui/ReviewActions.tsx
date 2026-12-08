@@ -5,6 +5,7 @@ import {
   approveJoinRequest,
   joinRequestQueries,
   rejectJoinRequest,
+  type ApprovedJoinRequest,
   type JoinRequest,
 } from '@/entities/platform/join-request'
 import { Button } from '@/shared/ui/button'
@@ -12,8 +13,18 @@ import { Dialog } from '@/shared/ui/dialog'
 import { Field, Textarea } from '@/shared/ui/field'
 import { toast } from '@/shared/ui/toast'
 
-/** Approve (sends the activation link) or reject with a reason that goes to the owner. */
-export function ReviewActions({ request }: { request: JoinRequest }) {
+/**
+ * Approve (sends the activation link) or reject with a reason that goes to the owner.
+ * An approved request that was never activated can get a fresh link.
+ */
+export function ReviewActions({
+  request,
+  onApproved,
+}: {
+  request: JoinRequest
+  /** Gets the fresh activation link, to show it once. */
+  onApproved: (approved: ApprovedJoinRequest) => void
+}) {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
   const [rejecting, setRejecting] = useState(false)
@@ -22,8 +33,16 @@ export function ReviewActions({ request }: { request: JoinRequest }) {
 
   const approve = useMutation({
     mutationFn: () => approveJoinRequest(request.id),
-    onSuccess: async () => {
-      toast.success(t('platform.requests.approved', { pharmacy: request.pharmacyName }))
+    onSuccess: async (result) => {
+      toast.success(
+        t(
+          request.status === 'new' ? 'platform.requests.approved' : 'platform.requests.newLinkSent',
+          {
+            pharmacy: request.pharmacyName,
+          },
+        ),
+      )
+      onApproved(result)
       await refresh()
     },
   })
@@ -37,6 +56,16 @@ export function ReviewActions({ request }: { request: JoinRequest }) {
     },
   })
 
+  if (request.status === 'approved') {
+    return (
+      <div className="flex flex-col gap-2">
+        <p className="text-small text-ink-muted">{t('platform.requests.waitingActivation')}</p>
+        <Button variant="secondary" onClick={() => approve.mutate()} disabled={approve.isPending}>
+          {t('platform.requests.newLink')}
+        </Button>
+      </div>
+    )
+  }
   if (request.status !== 'new') return null
 
   return (

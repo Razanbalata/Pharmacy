@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { useAlertSummary } from '@/entities/alert'
 import { canAccess, type CurrentUser } from '@/entities/session'
+import { ChangeOwnPasswordButton, ChangeOwnPasswordDialog } from '@/features/auth/change-password'
 import { LogoutButton } from '@/features/auth/logout'
 import { LanguageToggle } from '@/features/switch-language'
 import { ThemeToggle } from '@/features/switch-theme'
@@ -28,6 +29,7 @@ function UserMenu({ user }: { user: CurrentUser }) {
   const [open, setOpen] = useState(false)
   const box = useRef<HTMLDivElement>(null)
   const close = useCallback(() => setOpen(false), [])
+  const [changingPassword, setChangingPassword] = useState(false)
   useDismiss(box, open, close)
 
   return (
@@ -78,10 +80,17 @@ function UserMenu({ user }: { user: CurrentUser }) {
                 {t('nav.settings')}
               </Link>
             )}
+            <ChangeOwnPasswordButton
+              onClick={() => {
+                close()
+                setChangingPassword(true)
+              }}
+            />
             <LogoutButton />
           </div>
         </div>
       )}
+      <ChangeOwnPasswordDialog open={changingPassword} onClose={() => setChangingPassword(false)} />
     </div>
   )
 }

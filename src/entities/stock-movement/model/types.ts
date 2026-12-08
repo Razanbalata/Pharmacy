@@ -2,7 +2,7 @@ import type { MovementKind } from '@/entities/product/@x/stock-movement'
 
 /** Where a movement came from, to open it: the invoice, the order, the count... */
 export interface MovementLink {
-  type: 'invoice' | 'order' | 'count' | 'damage' | 'return' | 'import'
+  type: 'invoice' | 'order' | 'count' | 'damage' | 'return' | 'import' | 'supplier'
   id: number
 }
 

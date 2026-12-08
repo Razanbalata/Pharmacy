@@ -250,6 +250,24 @@ export const catalogHandlers = [
     return new HttpResponse(null, { status: 204 })
   }),
 
+  // Before /:id, which would take "till" for an id.
+  http.get(apiUrl('/api/products/till'), () =>
+    HttpResponse.json({
+      data: db.products
+        .filter((product) => product.active)
+        .map((product) => ({
+          ...summary(product),
+          units: product.units,
+          minStock: product.minStock,
+          batches: [...product.batches]
+            .filter((batch) => batch.quantity > 0)
+            .sort((a, b) => a.expiry.localeCompare(b.expiry))
+            .map(({ code, expiry, quantity }) => ({ code, expiry, quantity })),
+        })),
+      at: new Date().toISOString(),
+    }),
+  ),
+
   http.get(apiUrl('/api/products/:id'), ({ params }) => {
     const product = db.products.find((item) => item.id === Number(params.id))
     return product ? HttpResponse.json({ data: detail(product) }) : notFound()

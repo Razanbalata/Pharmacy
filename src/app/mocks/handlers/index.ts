@@ -7,6 +7,8 @@ import { reportHandlers } from './reports'
 import { assistantHandlers } from './assistant'
 import { platformHandlers } from './platform'
 import { importHandlers } from './imports'
+import { payerHandlers } from './payers'
+import { refillHandlers } from './refills'
 import { purchaseHandlers } from './purchases'
 import { salesHandlers } from './sales'
 import { stockHandlers } from './stock'
@@ -32,6 +34,8 @@ export const handlerGroups = {
   catalog: catalogHandlers,
   imports: importHandlers,
   purchases: purchaseHandlers,
+  payers: payerHandlers,
+  refills: refillHandlers,
   stock: stockHandlers,
   sales: salesHandlers,
   customers: customerHandlers,

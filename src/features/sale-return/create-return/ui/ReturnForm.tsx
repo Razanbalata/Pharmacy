@@ -64,9 +64,15 @@ export function ReturnForm({ invoice, onDone }: ReturnFormProps) {
     }
     return { line, entry, available: line.quantity - line.returned }
   })
-  const amount = roundMoney(
+  const value = roundMoney(
     lines.reduce((sum, { line, entry }) => sum + line.price * entry.quantity * share, 0),
   )
+  // A payer covered part of the sale: its share goes back to its account, the rest to the patient.
+  const payerAmount =
+    (invoice.payment.payer ?? 0) > 0 && invoice.total > 0
+      ? roundMoney((value * (invoice.payment.payer ?? 0)) / invoice.total)
+      : 0
+  const amount = roundMoney(value - payerAmount)
   const chosen = lines.filter(({ entry }) => entry.quantity > 0)
 
   const set = (productId: number, patch: Partial<Entry>) =>
@@ -144,7 +150,7 @@ export function ReturnForm({ invoice, onDone }: ReturnFormProps) {
           <h2 id="return-lines" className="font-display text-body-strong">
             2 · {t('returns.stepLines')}
           </h2>
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className="w-full text-body">
               <caption className="sr-only">{t('returns.stepLines')}</caption>
               <thead>
@@ -321,6 +327,14 @@ export function ReturnForm({ invoice, onDone }: ReturnFormProps) {
           <span>{t('returns.amount')}</span>
           <span className="tabular font-display text-title">{formatMoney(amount)} ₪</span>
         </p>
+        {payerAmount > 0 && (
+          <p className="text-small text-ink-muted">
+            {t('returns.payerShare', {
+              amount: formatMoney(payerAmount),
+              name: invoice.payer?.name ?? '',
+            })}
+          </p>
+        )}
         {problem && (
           <p role="alert" className="text-small text-danger">
             {problem}

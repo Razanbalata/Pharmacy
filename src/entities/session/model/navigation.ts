@@ -32,7 +32,9 @@ export const NAVIGATION: NavGroup[] = [
       { key: 'pos', area: 'sales' },
       { key: 'invoices', area: 'invoices' },
       { key: 'returns', area: 'returns' },
+      { key: 'prescriptions', area: 'invoices' },
       { key: 'customers', area: 'customers' },
+      { key: 'refills', area: 'customers' },
     ],
   },
   {
@@ -56,6 +58,7 @@ export const NAVIGATION: NavGroup[] = [
     title: 'finance',
     items: [
       { key: 'shifts', area: 'finance', also: ['expenses'] },
+      { key: 'payers', area: 'finance', also: ['payerDetail'] },
       { key: 'reports', area: 'reports' },
       { key: 'assistant', area: 'assistant' },
     ],
@@ -70,9 +73,21 @@ export const NAVIGATION: NavGroup[] = [
 ]
 
 /** The sidebar for one role: hidden items removed, empty groups dropped. */
-export function navigationFor(role: Role): NavGroup[] {
+/** Items that only show once the pharmacy has used them, so a new pharmacy sees a short menu. */
+const SHOWN_ONCE_USED: Partial<Record<NavItem['key'], 'prescriptions' | 'payers'>> = {
+  prescriptions: 'prescriptions',
+  payers: 'payers',
+}
+
+export function navigationFor(
+  role: Role,
+  uses?: { prescriptions: boolean; payers: boolean },
+): NavGroup[] {
   return NAVIGATION.map((group) => ({
     ...group,
-    items: group.items.filter((item) => canAccess(role, item.area)),
+    items: group.items.filter((item) => {
+      const usedBy = SHOWN_ONCE_USED[item.key]
+      return canAccess(role, item.area) && (!usedBy || !uses || uses[usedBy])
+    }),
   })).filter((group) => group.items.length > 0)
 }

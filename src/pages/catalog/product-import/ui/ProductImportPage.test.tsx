@@ -57,6 +57,22 @@ describe('ProductImportPage', () => {
     expect(await screen.findByLabelText(/اسحبي الملف لهون/)).toBeInTheDocument()
   })
 
+  it('imports with a fix typed just before clicking import', async () => {
+    await renderApp('/products/import')
+    await upload(CSV)
+    await screen.findByText(/ربطنا 8 من 9 أعمدة/)
+    await userEvent.selectOptions(
+      screen.getByRole('combobox', { name: 'وين يروح عمود ملاحظات' }),
+      'تجاهلي هالعمود',
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'التالي' }))
+    await screen.findByText('2 جاهز')
+
+    await userEvent.type(screen.getByLabelText('تصحيح سعر البيع بالسطر 4'), '18')
+    await userEvent.click(screen.getByRole('button', { name: /^استيراد \d+ سطر/ }))
+    expect(await screen.findByRole('heading', { name: /صنف انضاف/ })).toBeInTheDocument()
+  })
+
   it('shows the new products in the list after importing', async () => {
     await renderApp('/products/import')
     await upload('name,price,qty,expiry\nImported One,12,5,2029-01-31')

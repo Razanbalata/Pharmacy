@@ -41,7 +41,7 @@ function IngredientProducts({ ingredient }: { ingredient: Ingredient }) {
     return <p className="text-small text-ink-muted">{t('ingredients.noProducts')}</p>
   }
   return (
-    <div className="overflow-x-auto">
+    <div className="relative overflow-x-auto">
       <table className="w-full text-body">
         <caption className="sr-only">{ingredient.name}</caption>
         <thead>

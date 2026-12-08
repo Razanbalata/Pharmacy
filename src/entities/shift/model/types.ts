@@ -27,6 +27,10 @@ export interface ShiftSummary {
   debtPayments: number
   /** Cash taken from the drawer for expenses, like generator fuel. */
   expenses: number
+  /** Sales paid in dollars or dinars, at their worth in shekels: those notes are not shekels. */
+  paidInForeign?: number
+  /** Dollars and dinars in the drawer, by currency code. */
+  foreignCash?: Record<string, number>
   expectedCash: number
   /** Held invoices still waiting; the shift cannot close with them. */
   heldCount: number

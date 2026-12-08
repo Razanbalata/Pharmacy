@@ -40,6 +40,23 @@ describe('StaffPage', () => {
     expect(await screen.findByText('لينا خالد')).toBeInTheDocument()
   })
 
+  it('starts every new member with a clean form', async () => {
+    await renderApp('/staff')
+    await userEvent.click(await screen.findByRole('button', { name: '+ موظف' }))
+    let drawer = screen.getByRole('dialog', { name: 'موظف جديد' })
+    await userEvent.type(within(drawer).getByLabelText('الاسم الكامل'), 'لينا خالد')
+    await userEvent.type(within(drawer).getByLabelText('الجوال'), '0599318642')
+    await userEvent.click(within(drawer).getByRole('checkbox', { name: 'يشوف سعر الشراء' }))
+    await userEvent.click(within(drawer).getByRole('button', { name: 'حفظ' }))
+    const dialog = await screen.findByRole('dialog', { name: 'كلمة المرور المؤقتة لـ لينا خالد' })
+    await userEvent.click(within(dialog).getByRole('button', { name: 'تم' }))
+
+    await userEvent.click(await screen.findByRole('button', { name: '+ موظف' }))
+    drawer = screen.getByRole('dialog', { name: 'موظف جديد' })
+    expect(within(drawer).getByLabelText('الاسم الكامل')).toHaveValue('')
+    expect(within(drawer).getByRole('checkbox', { name: 'يشوف سعر الشراء' })).not.toBeChecked()
+  })
+
   it('refuses a phone another member already uses', async () => {
     await renderApp('/staff?new=1')
     const drawer = await screen.findByRole('dialog', { name: 'موظف جديد' })

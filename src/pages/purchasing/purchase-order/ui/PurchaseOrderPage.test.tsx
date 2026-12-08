@@ -23,6 +23,17 @@ describe('PurchaseOrderPage', () => {
     expect(router.state.location.pathname).toBe('/purchases/16')
   })
 
+  it('adds the first search result with Enter', async () => {
+    await renderApp('/purchases/new?supplier=1')
+    await screen.findByText('مستحق إله: 650.00 ₪')
+    const search = screen.getByRole('searchbox', { name: 'أضيفي صنف بالبحث' })
+    await userEvent.type(search, 'Zyrtec')
+    await screen.findByRole('button', { name: /\+ Zyrtec/ })
+    await userEvent.keyboard('{Enter}')
+    expect(await screen.findByLabelText('كمية Zyrtec 10mg 20 Tablets')).toBeInTheDocument()
+    expect(search).toHaveValue('')
+  })
+
   it('needs a supplier and at least one product', async () => {
     await renderApp('/purchases/new')
     await userEvent.click(await screen.findByRole('button', { name: 'حفظ كمسودة' }))

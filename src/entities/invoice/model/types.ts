@@ -23,9 +23,22 @@ export interface InvoicePayment {
   cash: number
   bank: number
   credit: number
-  /** Cash handed over, for the change. */
+  /** The part an insurer or other payer covers; it settles with the pharmacy later. */
+  payer?: number
+  /** Cash handed over, for the change; in shekels even when paid in another currency. */
   received: number
   change: number
+  /** Paid in dollars or dinars: how much, and the rate it was taken at. */
+  foreign?: ForeignCash | null
+}
+
+export type ForeignCurrency = 'USD' | 'JOD'
+
+export interface ForeignCash {
+  currency: ForeignCurrency
+  amount: number
+  /** Shekels for one unit. */
+  rate: number
 }
 
 export interface Invoice {
@@ -44,6 +57,29 @@ export interface Invoice {
   /** Null for staff who may not see purchase prices. */
   profit: number | null
   log: { at: string; text: string }[]
+  /** Made on the till while the connection was down, and sent when it came back. */
+  offline?: boolean
+  /** The prescription the sale was made on, when one was written down. */
+  prescription?: InvoicePrescription | null
+  /** Who covered part of it, and the patient's member number with them. */
+  payer?: { id: number; name: string; member: string | null } | null
+}
+
+/** Who wrote the prescription and for whom; the photo is fetched apart, for staff only. */
+export interface InvoicePrescription {
+  id: number
+  doctor: string
+  patient: string
+  patientPhone: string | null
+  note: string
+  hasImage: boolean
+}
+
+export interface PrescriptionInput {
+  doctor: string
+  patient: string
+  patientPhone: string
+  note: string
 }
 
 export interface InvoiceSummary {
@@ -81,6 +117,8 @@ export interface SaleLineInput {
   productId: number
   unitIndex: number
   quantity: number
+  /** Only for a sale made offline: the unit price the till had then. */
+  price?: number
 }
 
 export interface SaleInput {
@@ -92,10 +130,26 @@ export interface SaleInput {
     cash: number
     bank: number
     credit: number
+    /** The payer's part; with it, payerId says who. */
+    payer?: number
     received: number
+    /** Cash handed over in dollars or dinars: the server works out the shekels from its rate. */
+    currency?: ForeignCurrency
+    foreign?: number
+    /** Only for a sale made offline: the rate the till had then. */
+    rate?: number
   }
+  payerId?: number | null
+  /** The patient's member or card number with the payer. */
+  payerMember?: string
   /** The manager allowed going over the customer's debt limit. */
   overLimitApproved: boolean
+  /** Made by the device for this sale: sent twice, the server saves it once. */
+  clientId?: string
+  /** Only for a sale made offline: when it really happened. */
+  soldAt?: string
+  /** For prescription-only medicines: the prescription the sale was made on. */
+  prescription?: PrescriptionInput
 }
 
 /** A sale put aside to serve the next customer; it takes nothing from stock until paid. */

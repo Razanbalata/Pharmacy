@@ -41,6 +41,7 @@ export function alertLink(alert: Alert): { href: string; action: AlertAction } {
         action: 'receiveRest',
       }
     case 'trialEnding':
+    case 'planEnding':
       return { href: paths.settings, action: 'plan' }
   }
 }

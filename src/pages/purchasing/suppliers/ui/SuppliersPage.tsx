@@ -103,9 +103,8 @@ export function SuppliersPage() {
             to={to(paths.purchaseDetail, { id: supplier.lastOrder.id })}
             className="tabular hover:text-brand-strong hover:underline"
           >
-            <bdi dir="ltr">
-              {supplier.lastOrder.number} · {date.format(new Date(supplier.lastOrder.date))}
-            </bdi>
+            <bdi dir="ltr">{supplier.lastOrder.number}</bdi> ·{' '}
+            <bdi>{date.format(new Date(supplier.lastOrder.date))}</bdi>
           </Link>
         ) : (
           '—'

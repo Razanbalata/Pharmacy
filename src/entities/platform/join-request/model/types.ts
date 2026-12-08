@@ -27,3 +27,8 @@ export interface ActivationInfo {
   ownerName: string
   phone: string
 }
+
+/** Right after approving: the activation link, shown once so the owner can send it by hand too. */
+export interface ApprovedJoinRequest extends JoinRequest {
+  activationLink: string
+}

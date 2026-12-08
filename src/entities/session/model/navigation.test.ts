@@ -6,7 +6,7 @@ const keys = (role: Parameters<typeof navigationFor>[0]) =>
 
 describe('navigationFor', () => {
   it('gives the manager every item', () => {
-    expect(keys('manager')).toHaveLength(18)
+    expect(keys('manager')).toHaveLength(21)
   })
 
   it('drops the admin group for the pharmacist', () => {
@@ -15,13 +15,15 @@ describe('navigationFor', () => {
     expect(keys('pharmacist')).not.toContain('shifts')
   })
 
-  it('leaves the cashier selling, customers and products only', () => {
+  it('leaves the cashier selling, prescriptions, customers and products only', () => {
     expect(keys('cashier')).toEqual([
       'dashboard',
       'pos',
       'invoices',
       'returns',
+      'prescriptions',
       'customers',
+      'refills',
       'products',
     ])
   })

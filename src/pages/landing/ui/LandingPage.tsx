@@ -4,6 +4,7 @@ import {
   BookUser,
   CalendarClock,
   Check,
+  MapPin,
   PackageSearch,
   Pill,
   ReceiptText,
@@ -112,7 +113,7 @@ export function LandingPage() {
             )}
           >
             <span className="inline-flex items-center gap-2 rounded-pill border border-brand/25 bg-brand-soft px-3.5 py-1.5 text-small font-semibold text-brand-strong">
-              <WifiOff aria-hidden className="size-4" />
+              <MapPin aria-hidden className="size-4" />
               {t('landing.badge')}
             </span>
             <h1 className="mt-6 max-w-4xl font-display text-[34px] leading-[1.3] font-bold tracking-tight text-balance sm:text-[52px]">
@@ -309,6 +310,14 @@ export function LandingPage() {
       <footer className="border-t border-border">
         <div className={cn(section, 'flex flex-wrap items-center justify-between gap-4 py-8')}>
           <Logo />
+          <nav className="flex flex-wrap items-center gap-4 text-small">
+            <Link to={paths.terms} className="text-ink-muted hover:text-ink">
+              {t('legal.otherTerms')}
+            </Link>
+            <Link to={paths.privacy} className="text-ink-muted hover:text-ink">
+              {t('legal.otherPrivacy')}
+            </Link>
+          </nav>
           <p className="text-small text-ink-muted">
             © 2026 {t('app.name')} · {t('landing.footer')}
           </p>

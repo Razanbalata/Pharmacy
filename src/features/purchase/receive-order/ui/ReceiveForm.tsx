@@ -154,7 +154,7 @@ export function ReceiveForm({ order, onDone }: ReceiveFormProps) {
             />
           )}
         </Field>
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <table className="w-full text-body">
             <caption className="sr-only">
               {t('purchases.receive.title', { number: order.number })}

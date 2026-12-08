@@ -81,6 +81,14 @@ function useAlertText(alert: Alert): { title: string; detail: string } {
         title: t('alerts.kinds.trialEnding.title', alert.params),
         detail: t('alerts.kinds.trialEnding.detail'),
       }
+    case 'planEnding':
+      return {
+        title:
+          alert.params.days < 0
+            ? t('alerts.kinds.planEnding.ended', { days: -alert.params.days })
+            : t('alerts.kinds.planEnding.title', alert.params),
+        detail: t('alerts.kinds.planEnding.detail'),
+      }
   }
 }
 

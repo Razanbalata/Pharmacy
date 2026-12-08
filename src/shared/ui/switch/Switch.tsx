@@ -11,7 +11,7 @@ type SwitchProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'role'>
  */
 export function Switch({ className, ...props }: SwitchProps) {
   return (
-    <span className={cn('relative inline-flex h-6 w-11 shrink-0', className)}>
+    <span className={cn('relative isolate inline-flex h-6 w-11 shrink-0', className)}>
       <input
         type="checkbox"
         role="switch"

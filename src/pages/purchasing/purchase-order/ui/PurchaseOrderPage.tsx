@@ -28,7 +28,7 @@ function OrderView({ order }: { order: PurchaseOrder }) {
             {t('purchases.form.readOnly')}
           </p>
         )}
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <table className="w-full text-body">
             <caption className="sr-only">{order.number}</caption>
             <thead>

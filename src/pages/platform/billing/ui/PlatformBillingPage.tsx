@@ -9,6 +9,7 @@ import {
 } from '@/entities/platform/subscription'
 import { PaymentReview } from '@/features/platform/review-payment'
 import { PlanPriceForm } from '@/features/platform/set-plan-price'
+import { TransferDetailsForm } from '@/features/platform/set-transfer-details'
 import { paths, to } from '@/shared/config'
 import { cn } from '@/shared/lib/cn'
 import { formatMoney } from '@/shared/lib/money'
@@ -146,6 +147,17 @@ export function PlatformBillingPage() {
           </>
         )}
       </section>
+
+      {data && (
+        <section aria-labelledby="billing-transfer" className="flex flex-col gap-3">
+          <h2 id="billing-transfer" className="font-display text-body-strong">
+            {t('billing.transferTitle')}
+          </h2>
+          <div className="max-w-2xl rounded-lg border border-border bg-surface-100 p-4 shadow-card">
+            <TransferDetailsForm details={data.transferDetails} />
+          </div>
+        </section>
+      )}
 
       <section aria-labelledby="billing-payments" className="flex flex-col gap-3">
         <div className="flex items-center gap-3">

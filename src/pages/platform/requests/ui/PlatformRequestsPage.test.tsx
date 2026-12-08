@@ -25,6 +25,43 @@ describe('PlatformRequestsPage', () => {
     expect(screen.getByRole('tab', { name: 'انقبلت وما تفعلت · 2' })).toBeInTheDocument()
   })
 
+  it('shows the activation link once, to copy or send by hand', async () => {
+    await renderApp('/platform/requests')
+    await userEvent.click(await screen.findByRole('button', { name: 'قبول وإرسال رابط التفعيل' }))
+    const dialog = await screen.findByRole('dialog', { name: 'رابط تفعيل صيدلية الرحمة' })
+    const link = within(dialog).getByLabelText<HTMLInputElement>('رابط التفعيل')
+    expect(link.value).toMatch(/\/activate\/mock\w+$/)
+
+    await userEvent.click(within(dialog).getByRole('button', { name: 'نسخ' }))
+    expect(within(dialog).getByRole('button', { name: 'انتسخ' })).toBeInTheDocument()
+
+    const whatsapp = within(dialog).getByRole('link', { name: 'ابعتيه على واتساب' })
+    expect(whatsapp.getAttribute('href')).toContain('https://wa.me/970')
+    expect(decodeURIComponent(whatsapp.getAttribute('href') ?? '')).toContain(link.value)
+
+    await userEvent.click(within(dialog).getByRole('button', { name: 'تمام' }))
+    expect(
+      screen.queryByRole('dialog', { name: 'رابط تفعيل صيدلية الرحمة' }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('makes a fresh link for a pharmacy that never activated, and the old one stops working', async () => {
+    await renderApp('/platform/requests')
+    await userEvent.click(await screen.findByRole('button', { name: 'قبول وإرسال رابط التفعيل' }))
+    let dialog = await screen.findByRole('dialog', { name: 'رابط تفعيل صيدلية الرحمة' })
+    const first = within(dialog).getByLabelText<HTMLInputElement>('رابط التفعيل').value
+    await userEvent.click(within(dialog).getByRole('button', { name: 'تمام' }))
+
+    await userEvent.click(await screen.findByRole('tab', { name: 'انقبلت وما تفعلت · 2' }))
+    await userEvent.click(await screen.findByRole('button', { name: /صيدلية الرحمة/ }))
+    await userEvent.click(await screen.findByRole('button', { name: 'رابط تفعيل جديد' }))
+    expect(
+      await screen.findByText('انعمل رابط جديد لـ صيدلية الرحمة، والرابط القديم وقف'),
+    ).toBeInTheDocument()
+    dialog = await screen.findByRole('dialog', { name: 'رابط تفعيل صيدلية الرحمة' })
+    expect(within(dialog).getByLabelText<HTMLInputElement>('رابط التفعيل').value).not.toBe(first)
+  })
+
   it('needs a reason to reject', async () => {
     await renderApp('/platform/requests')
     await userEvent.click(await screen.findByRole('button', { name: 'رفض…' }))
@@ -48,6 +85,9 @@ describe('PlatformRequestsPage', () => {
     await userEvent.type(within(drawer).getByLabelText('رقم ترخيص الصيدلية'), 'PH-2026-0300')
     await userEvent.click(within(drawer).getByRole('button', { name: 'إضافة وإرسال رابط التفعيل' }))
     expect(await screen.findByText('انضافت صيدلية القدس وانبعت رابط التفعيل')).toBeInTheDocument()
+    expect(
+      await screen.findByRole('dialog', { name: 'رابط تفعيل صيدلية القدس' }),
+    ).toBeInTheDocument()
     expect(await screen.findByRole('tab', { name: 'انقبلت وما تفعلت · 2' })).toBeInTheDocument()
   })
 })

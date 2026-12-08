@@ -21,6 +21,7 @@ import { Button, buttonVariants } from '@/shared/ui/button'
 import { EmptyState } from '@/shared/ui/empty-state'
 import { Segmented } from '@/shared/ui/segmented'
 import { PageSkeleton } from '@/shared/ui/skeleton'
+import { RefillsSection } from './RefillsSection'
 
 const th = 'px-4 py-3 text-start text-small font-semibold text-ink-muted whitespace-nowrap'
 const td = 'px-4 py-3 align-top'
@@ -239,6 +240,7 @@ export function CustomerStatementPage() {
         </div>
 
         <aside className="flex flex-col gap-4">
+          <RefillsSection customer={customer} />
           {data.recent.length > 0 && (
             <section
               aria-labelledby="customer-recent"

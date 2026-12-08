@@ -1,4 +1,6 @@
 export type {
+  ForeignCash,
+  ForeignCurrency,
   HeldSale,
   HoldInput,
   Invoice,
@@ -6,9 +8,11 @@ export type {
   InvoiceLine,
   InvoicePage,
   InvoicePayment,
+  InvoicePrescription,
   InvoicePeriod,
   InvoiceStatus,
   InvoiceSummary,
+  PrescriptionInput,
   SaleInput,
   SaleLineInput,
   SalePaymentMethod,

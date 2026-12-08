@@ -1,5 +1,6 @@
 import { keepPreviousData, queryOptions } from '@tanstack/react-query'
 import { http } from '@/shared/api'
+import { persisted } from '@/shared/lib/offline'
 import type {
   ClosedShift,
   CloseShiftInput,
@@ -41,7 +42,10 @@ export async function listShifts(filters: ShiftFilters): Promise<ShiftLog> {
 export const shiftQueries = {
   all: ['shift'] as const,
   current: () =>
-    queryOptions({ queryKey: [...shiftQueries.all, 'current'], queryFn: getCurrentShift }),
+    queryOptions({
+      queryKey: [...shiftQueries.all, 'current'],
+      ...persisted('shift', getCurrentShift),
+    }),
   summary: () =>
     queryOptions({ queryKey: [...shiftQueries.all, 'summary'], queryFn: getShiftSummary }),
   list: (filters: ShiftFilters) =>

@@ -2,7 +2,9 @@ import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
+  ActivationLinkDialog,
   joinRequestQueries,
+  type ApprovedJoinRequest,
   type JoinRequest,
   type JoinRequestStatus,
 } from '@/entities/platform/join-request'
@@ -32,7 +34,13 @@ function formatDate(iso: string, language: string): string {
   }).format(new Date(iso))
 }
 
-function Details({ request }: { request: JoinRequest }) {
+function Details({
+  request,
+  onApproved,
+}: {
+  request: JoinRequest
+  onApproved: (approved: ApprovedJoinRequest) => void
+}) {
   const { t, i18n } = useTranslation()
   // Numbers keep left-to-right order inside Arabic text; names keep their own direction.
   const rows: [string, string, boolean][] = [
@@ -76,7 +84,7 @@ function Details({ request }: { request: JoinRequest }) {
           {t('platform.requests.checkFirst')}
         </p>
       )}
-      <ReviewActions request={request} />
+      <ReviewActions request={request} onApproved={onApproved} />
     </section>
   )
 }
@@ -87,6 +95,7 @@ export function PlatformRequestsPage() {
   const [filter, setFilter] = useState<JoinRequestStatus>('new')
   const [selectedId, setSelectedId] = useState<number | null>(null)
   const [adding, setAdding] = useState(false)
+  const [linkFor, setLinkFor] = useState<ApprovedJoinRequest | null>(null)
   const all = useQuery(joinRequestQueries.list('all'))
   const list = (all.data ?? []).filter((request) => request.status === filter)
   const selected = list.find((request) => request.id === selectedId) ?? list[0] ?? null
@@ -185,13 +194,14 @@ export function PlatformRequestsPage() {
           </ul>
         </div>
         {selected ? (
-          <Details request={selected} />
+          <Details request={selected} onApproved={setLinkFor} />
         ) : (
           !all.isPending && <EmptyState title={t('platform.requests.pick')} />
         )}
       </div>
 
-      <AddPharmacyDrawer open={adding} onClose={() => setAdding(false)} />
+      <AddPharmacyDrawer open={adding} onClose={() => setAdding(false)} onAdded={setLinkFor} />
+      <ActivationLinkDialog request={linkFor} onClose={() => setLinkFor(null)} />
     </div>
   )
 }

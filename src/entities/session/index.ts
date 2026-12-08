@@ -6,6 +6,7 @@ export { sessionQueries, useCurrentUser } from './api/queries'
 export { NAVIGATION, navigationFor } from './model/navigation'
 export type { NavGroup, NavItem } from './model/navigation'
 export {
+  changeOwnPassword,
   getCurrentUser,
   login,
   logout,

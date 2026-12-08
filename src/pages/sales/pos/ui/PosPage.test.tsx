@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { http } from '@/shared/api'
@@ -25,7 +25,11 @@ async function addProduct(text: string, name: string) {
 const cart = () => screen.getByRole('region', { name: 'الفاتورة الحالية' })
 
 describe('PosPage', () => {
-  afterEach(() => vi.restoreAllMocks())
+  afterEach(() => {
+    vi.restoreAllMocks()
+    // Back online for the next test: the query client keeps the last network state it heard.
+    window.dispatchEvent(new Event('online'))
+  })
 
   it('asks for a shift before selling', async () => {
     await http.delete('/api/sales/held/2')
@@ -93,6 +97,53 @@ describe('PosPage', () => {
     // The product was read before the sale; the page shows the fresh count once it arrives.
     expect((await screen.findAllByText('2 علبة')).length).toBeGreaterThan(0)
     expect(screen.queryByText('3 علبة')).not.toBeInTheDocument()
+  })
+
+  it('keeps selling with no connection, and sends the sale when it comes back', async () => {
+    vi.spyOn(window, 'print').mockImplementation(() => {})
+    await openTill()
+    // The till keeps a copy of the catalog on the device while it is online.
+    await waitFor(() => expect(localStorage.getItem('ps.offline.till')).not.toBeNull())
+
+    const onLine = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
+    act(() => {
+      window.dispatchEvent(new Event('offline'))
+    })
+    await addProduct('ventolin', 'Ventolin Inhaler 100mcg')
+    await userEvent.keyboard('{F12}')
+    const dialog = await screen.findByRole('dialog', { name: 'الدفع' })
+    await userEvent.click(within(dialog).getByRole('button', { name: 'تأكيد الدفع ↵' }))
+
+    const receipt = await screen.findByRole('dialog', { name: 'الإيصال' })
+    expect(within(receipt).getByText(/^OFF-/)).toBeInTheDocument()
+    expect(
+      screen.getByText('انحفظت الفاتورة على الجهاز، وبترتفع لحالها أول ما يرجع النت'),
+    ).toBeInTheDocument()
+    expect(screen.getByText('بانتظار الرفع: 1')).toBeInTheDocument()
+
+    onLine.mockReturnValue(true)
+    act(() => {
+      window.dispatchEvent(new Event('online'))
+    })
+    await waitFor(() => expect(screen.queryByText('بانتظار الرفع: 1')).not.toBeInTheDocument())
+    expect(localStorage.getItem('ps.outbox')).toBe('[]')
+  })
+
+  it('will not sell on credit without a connection', async () => {
+    await openTill()
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
+    act(() => {
+      window.dispatchEvent(new Event('offline'))
+    })
+    await waitFor(() => expect(localStorage.getItem('ps.offline.till')).not.toBeNull())
+    await addProduct('ventolin', 'Ventolin Inhaler 100mcg')
+    await userEvent.keyboard('{F12}')
+    const dialog = await screen.findByRole('dialog', { name: 'الدفع' })
+    await userEvent.click(within(dialog).getByRole('radio', { name: 'آجل' }))
+    expect(
+      within(dialog).getByText('البيع على الحساب بيحتاج نت. اختاري نقدي أو تطبيق البنك.'),
+    ).toBeInTheDocument()
+    expect(within(dialog).getByRole('button', { name: 'تأكيد الدفع ↵' })).toBeDisabled()
   })
 
   it('sells on credit, and going over the limit needs the manager', async () => {

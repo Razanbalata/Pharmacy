@@ -1,5 +1,5 @@
 import type { OrderStatus } from '@/entities/purchase-order'
-import type { PaymentMethod, SupplierInput } from '@/entities/supplier'
+import type { PaymentMethod, SupplierInput, SupplierReturn } from '@/entities/supplier'
 
 export type StoredSupplier = SupplierInput & { id: number }
 
@@ -21,7 +21,7 @@ export interface LedgerEntry {
   id: number
   supplierId: number
   date: string
-  kind: 'invoice' | 'payment'
+  kind: 'invoice' | 'payment' | 'return'
   reference: string
   orderId: number | null
   detail: string
@@ -203,5 +203,7 @@ export function initialPurchases() {
     }),
   ]
 
-  return { suppliers, orders, ledger: ledgerEntries }
+  /** Goods sent back; none yet. */
+  const supplierReturns: (SupplierReturn & { supplierId: number })[] = []
+  return { suppliers, orders, ledger: ledgerEntries, supplierReturns }
 }

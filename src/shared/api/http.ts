@@ -83,6 +83,24 @@ export async function request<T>(
   return (text ? JSON.parse(text) : undefined) as T
 }
 
+/**
+ * A file the API serves only to the signed-in user (a prescription photo, say). It is fetched with
+ * the session like any other call, since opening the address directly would not carry it.
+ */
+export async function requestBlob(path: string): Promise<Blob> {
+  let response: Response
+  try {
+    response = await fetch(buildUrl(path, undefined), {
+      headers: { 'X-Requested-With': 'XMLHttpRequest' },
+      credentials: 'include',
+    })
+  } catch {
+    throw new ApiError(0, 'Network error')
+  }
+  if (!response.ok) throw await readError(response)
+  return response.blob()
+}
+
 /** Must be called once before login, so Laravel sets the XSRF cookie. */
 export function fetchCsrfCookie(): Promise<void> {
   return request<void>('GET', '/sanctum/csrf-cookie')
@@ -98,4 +116,5 @@ export const http = {
   patch: <T>(path: string, body?: unknown, options?: RequestOptions) =>
     request<T>('PATCH', path, { ...options, body }),
   delete: <T>(path: string, options?: RequestOptions) => request<T>('DELETE', path, options),
+  blob: (path: string) => requestBlob(path),
 }

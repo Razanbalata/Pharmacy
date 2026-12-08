@@ -13,6 +13,8 @@ import type {
   Supplier,
   SupplierInput,
   SupplierPaymentInput,
+  SupplierReturn,
+  SupplierReturnInput,
 } from '@/entities/supplier'
 import { normalizeArabic } from '@/shared/lib/arabic-search'
 import { daysUntil } from '@/shared/lib/date'
@@ -173,6 +175,20 @@ function nextReceipt(): string {
   return `RV-${String(count).padStart(4, '0')}`
 }
 
+/** A stored return as the server sends it, without the supplier it belongs to. */
+function supplierReturnView(stored: SupplierReturn & { supplierId: number }): SupplierReturn {
+  return {
+    id: stored.id,
+    number: stored.number,
+    date: stored.date,
+    reason: stored.reason,
+    note: stored.note,
+    total: stored.total,
+    user: stored.user,
+    lines: stored.lines,
+  }
+}
+
 function addLedger(entry: Omit<LedgerEntry, 'id'>): void {
   db.ledger.push({ ...entry, id: Math.max(0, ...db.ledger.map((item) => item.id)) + 1 })
 }
@@ -244,7 +260,7 @@ export const purchaseHandlers = [
       .sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id)
       .map((entry) => {
         const debit = entry.kind === 'invoice' ? entry.amount : 0
-        const credit = entry.kind === 'payment' ? entry.amount : 0
+        const credit = entry.kind === 'invoice' ? 0 : entry.amount
         running = roundMoney(running + debit - credit)
         return {
           id: entry.id,
@@ -268,7 +284,16 @@ export const purchaseHandlers = [
         openingBalance,
         lines,
         purchases: roundMoney(lines.reduce((sum, item) => sum + item.debit, 0)),
-        paid: roundMoney(lines.reduce((sum, item) => sum + item.credit, 0)),
+        paid: roundMoney(
+          lines
+            .filter((item) => item.kind === 'payment')
+            .reduce((sum, item) => sum + item.credit, 0),
+        ),
+        returned: roundMoney(
+          lines
+            .filter((item) => item.kind === 'return')
+            .reduce((sum, item) => sum + item.credit, 0),
+        ),
         draft: draft ? { id: draft.id, number: draft.number } : null,
       },
     })
@@ -312,6 +337,87 @@ export const purchaseHandlers = [
       amount: input.amount,
     })
     return HttpResponse.json({ data: { receipt, balance: balanceOf(id) } }, { status: 201 })
+  }),
+
+  http.get(apiUrl('/api/suppliers/:id/returns'), ({ params }) => {
+    const id = Number(params.id)
+    if (!db.suppliers.some((item) => item.id === id)) return notFound()
+    return HttpResponse.json({
+      data: db.supplierReturns.filter((item) => item.supplierId === id).map(supplierReturnView),
+    })
+  }),
+
+  http.post(apiUrl('/api/suppliers/:id/returns'), async ({ params, request }) => {
+    const id = Number(params.id)
+    if (!db.suppliers.some((item) => item.id === id)) return notFound()
+    const input = (await request.json()) as SupplierReturnInput
+    if (input.lines.length === 0) return invalid('lines', 'required')
+    const wanted = new Map<string, number>()
+    for (const [index, line] of input.lines.entries()) {
+      const item = db.products.find((entry) => entry.id === line.productId)
+      const batch = item?.batches.find((entry) => entry.code === line.batch)
+      if (!batch) return invalid(`lines.${index}.batch`, 'invalid')
+      if (!(line.quantity > 0)) return invalid(`lines.${index}.quantity`, 'positive')
+      const key = `${line.productId}:${line.batch}`
+      wanted.set(key, (wanted.get(key) ?? 0) + line.quantity)
+      if ((wanted.get(key) ?? 0) > batch.quantity)
+        return invalid(`lines.${index}.quantity`, 'tooMuch')
+    }
+    const number = `RS-${String(db.supplierReturns.length + 1).padStart(4, '0')}`
+    const lines = input.lines.map((line) => {
+      const item = db.products.find((entry) => entry.id === line.productId)!
+      const batch = item.batches.find((entry) => entry.code === line.batch)!
+      batch.quantity -= line.quantity
+      item.movements.push({
+        id: Math.max(0, ...item.movements.map((entry) => entry.id)) + 1,
+        at: new Date().toISOString(),
+        actor: 'رزان',
+        delta: -line.quantity,
+        kind: 'supplierReturn',
+        reference: number,
+        batch: batch.code,
+        balanceAfter: batch.quantity,
+      })
+      return {
+        productId: item.id,
+        name: item.name,
+        batch: batch.code,
+        expiry: batch.expiry,
+        quantity: line.quantity,
+        unitCost: batch.cost,
+        amount: roundMoney(line.quantity * batch.cost),
+      }
+    })
+    const total = roundMoney(lines.reduce((sum, line) => sum + line.amount, 0))
+    const stored = {
+      id: db.supplierReturns.length + 1,
+      supplierId: id,
+      number,
+      date: db.today,
+      reason: input.reason,
+      note: input.note,
+      total,
+      user: 'رزان',
+      lines,
+    }
+    db.supplierReturns.unshift(stored)
+    addLedger({
+      supplierId: id,
+      date: db.today,
+      kind: 'return',
+      reference: number,
+      orderId: null,
+      detail: [lines.map((line) => `${line.name} × ${line.quantity}`).join('، '), 'رزان'].join(
+        ' · ',
+      ),
+      method: null,
+      fromDrawer: false,
+      amount: total,
+    })
+    return HttpResponse.json(
+      { data: { ...supplierReturnView(stored), balance: balanceOf(id) } },
+      { status: 201 },
+    )
   }),
 
   http.get(apiUrl('/api/purchases/suggestions'), () => HttpResponse.json({ data: suggestions() })),

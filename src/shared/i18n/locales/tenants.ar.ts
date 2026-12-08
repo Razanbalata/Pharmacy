@@ -112,6 +112,14 @@ export const tenantsAr = {
     savePrice: 'حفظ السعر',
     priceSaved: 'انحفظ سعر {{plan}}',
     priceInvalid: 'اكتبي سعر أكبر من صفر',
+    transferTitle: 'تفاصيل التحويل',
+    transferLabel: 'وين الصيدليات بتحول',
+    transferHint:
+      'بتطلع للصيدلية لما تختار باقة وتدفع. اكتبي اسم البنك أو المحفظة، واسم صاحب الحساب، والرقم.',
+    transferPlaceholder: 'مثلاً:\nبنك فلسطين، باسم …، رقم الحساب …\nجوال باي على الرقم …',
+    transferSave: 'حفظ تفاصيل التحويل',
+    transferSaved: 'انحفظت تفاصيل التحويل، والصيدليات بتشوفها هلق',
+    transferTooLong: 'النص طويل، خليه أقل من ١٠٠٠ حرف',
     payments: 'المدفوعات',
     pending: '{{count}} بانتظار التأكيد',
     columns: {

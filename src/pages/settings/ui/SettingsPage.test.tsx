@@ -1,6 +1,7 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
+import { addConfirmedPayment, setPlanPrices, setTransferDetails } from '@test/mock-db'
 import { renderApp } from '@test/render'
 
 describe('SettingsPage', () => {
@@ -45,10 +46,11 @@ describe('SettingsPage', () => {
     expect(days).toHaveFocus()
   })
 
-  it('shows prices as placeholders until they are decided', async () => {
+  it('says a price is coming until the platform sets it, with nothing to pay yet', async () => {
     await renderApp('/settings')
     const plan = await screen.findByRole('region', { name: 'الاشتراك' })
-    expect(within(plan).getAllByText(/\[السعر\]/)).toHaveLength(3)
+    expect(await within(plan).findAllByText('السعر بيتحدد قريباً')).toHaveLength(3)
+    expect(within(plan).queryByRole('button', { name: /^اشتركي/ })).not.toBeInTheDocument()
   })
 })
 
@@ -68,5 +70,85 @@ describe('SettingsPage logo', () => {
     const file = new File(['x'], 'notes.pdf', { type: 'application/pdf' })
     await userEvent.upload(picker, file, { applyAccept: false })
     expect(await screen.findByRole('alert')).toHaveTextContent('لازم تكون صورة PNG أو JPG أو WebP')
+  })
+
+  it('shows the plan prices and sends a payment with its receipt', async () => {
+    setPlanPrices({ basic: 99, pro: 149 })
+    await renderApp('/settings')
+    const plan = await screen.findByRole('region', { name: 'الاشتراك' })
+    expect(await within(plan).findByText('149.00 ₪ / شهر')).toBeInTheDocument()
+    expect(within(plan).getByText('السعر بيتحدد قريباً')).toBeInTheDocument()
+    expect(within(plan).queryByRole('button', { name: 'اشتركي بالسنوية' })).not.toBeInTheDocument()
+
+    await userEvent.click(within(plan).getByRole('button', { name: 'اشتركي بالاحترافية' }))
+    const drawer = await screen.findByRole('dialog', { name: 'الاشتراك بالباقة الاحترافية' })
+    // Not inside the settings form: a form inside a form does not submit in the browser.
+    expect(drawer.parentElement?.closest('form')).toBeNull()
+    await userEvent.click(within(drawer).getByRole('button', { name: 'ابعتي الدفعة' }))
+    expect(within(drawer).getByText('اكتبي كيف حوّلتي')).toBeInTheDocument()
+    expect(within(drawer).getByText('ارفعي صورة الإيصال')).toBeInTheDocument()
+
+    await userEvent.type(within(drawer).getByLabelText('طريقة التحويل'), 'بنك فلسطين')
+    await userEvent.upload(
+      within(drawer).getByLabelText('صورة الإيصال'),
+      new File(['receipt'], 'receipt.png', { type: 'image/png' }),
+    )
+    await userEvent.click(within(drawer).getByRole('button', { name: 'ابعتي الدفعة' }))
+    expect(
+      await within(plan).findByText(
+        'دفعتك للباقة الاحترافية عند إدارة المنصة للمراجعة. أول ما تتأكد بيتفعّل اشتراكك.',
+      ),
+    ).toBeInTheDocument()
+    expect(within(plan).queryByRole('button', { name: 'اشتركي بالأساسية' })).not.toBeInTheDocument()
+    expect(screen.queryByText('انحفظت الإعدادات')).not.toBeInTheDocument()
+  })
+
+  it('shows where to transfer, as the platform wrote it', async () => {
+    setPlanPrices({ basic: 99 })
+    setTransferDetails('بنك فلسطين — حساب 12345\nجوال باي: 0599000000')
+    await renderApp('/settings')
+    const plan = await screen.findByRole('region', { name: 'الاشتراك' })
+    await userEvent.click(await within(plan).findByRole('button', { name: 'اشتركي بالأساسية' }))
+    const drawer = await screen.findByRole('dialog', { name: 'الاشتراك بالباقة الأساسية' })
+    expect(within(drawer).getByText('حوّلي المبلغ على:')).toBeInTheDocument()
+    expect(within(drawer).getByLabelText('تفاصيل التحويل')).toHaveTextContent(
+      'بنك فلسطين — حساب 12345 جوال باي: 0599000000',
+    )
+  })
+
+  it('says the details come on WhatsApp while the platform has not written them', async () => {
+    setPlanPrices({ basic: 99 })
+    await renderApp('/settings')
+    const plan = await screen.findByRole('region', { name: 'الاشتراك' })
+    await userEvent.click(await within(plan).findByRole('button', { name: 'اشتركي بالأساسية' }))
+    const drawer = await screen.findByRole('dialog', { name: 'الاشتراك بالباقة الأساسية' })
+    expect(within(drawer).getByText(/تفاصيل التحويل بتوصلك من إدارة المنصة/)).toBeInTheDocument()
+  })
+
+  it('lists the confirmed payments and opens a printable receipt', async () => {
+    addConfirmedPayment(120, '2027-01-12')
+    await renderApp('/settings')
+    const plan = await screen.findByRole('region', { name: 'الاشتراك' })
+    const history = await within(plan).findByRole('region', { name: 'دفعاتك المؤكدة' })
+    await userEvent.click(within(history).getByRole('button', { name: 'الإيصال' }))
+    const receipt = await screen.findByRole('dialog', { name: /^إيصال SUB-/ })
+    expect(within(receipt).getByText('إيصال اشتراك — فارما سمارت')).toBeInTheDocument()
+    expect(within(receipt).getByText(/^120(\.00)? ₪$/)).toBeInTheDocument()
+    expect(within(receipt).getByText(/12\D*01\D*2027/)).toBeInTheDocument()
+    expect(within(receipt).getByRole('button', { name: 'طباعة' })).toBeInTheDocument()
+  })
+
+  it('shows no receipts before any payment is confirmed', async () => {
+    await renderApp('/settings')
+    const plan = await screen.findByRole('region', { name: 'الاشتراك' })
+    expect(within(plan).queryByRole('region', { name: 'دفعاتك المؤكدة' })).not.toBeInTheDocument()
+  })
+
+  it('links to the insurers even while the menu hides them', async () => {
+    await renderApp('/settings')
+    expect(await screen.findByRole('link', { name: 'إدارة جهات التأمين' })).toHaveAttribute(
+      'href',
+      '/finance/payers',
+    )
   })
 })

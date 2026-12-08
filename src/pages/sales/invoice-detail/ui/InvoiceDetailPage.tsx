@@ -4,11 +4,14 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 import { InvoiceStatusBadge, PaymentMethodBadge, invoiceQueries } from '@/entities/invoice'
+import { Badge } from '@/shared/ui/badge'
 import { pharmacyQueries } from '@/entities/pharmacy'
+import { PrescriptionImageButton } from '@/entities/dispensing/prescription'
+import { AttachPrescriptionImage } from '@/features/prescription/attach-image'
 import { ReceiptDialog } from '@/features/sale/checkout'
 import { paths } from '@/shared/config'
 import { formatMoney } from '@/shared/lib/money'
-import { whatsappLink } from '@/shared/lib/validation'
+import { formatPhone, whatsappLink } from '@/shared/lib/validation'
 import { Button, buttonVariants } from '@/shared/ui/button'
 import { EmptyState } from '@/shared/ui/empty-state'
 import { PageSkeleton } from '@/shared/ui/skeleton'
@@ -65,6 +68,7 @@ export function InvoiceDetailPage() {
           <div className="mt-1 flex items-center gap-3">
             <h1 className="tabular font-display text-display">{invoice.number}</h1>
             <InvoiceStatusBadge status={invoice.status} />
+            {invoice.offline && <Badge tone="info">{t('invoiceDetail.offline')}</Badge>}
           </div>
           <p className="mt-1 text-body text-ink-muted">
             {t('invoiceDetail.meta', {
@@ -129,19 +133,19 @@ export function InvoiceDetailPage() {
             )}
           </dd>
         </div>
-        <div className={card}>
-          <dt className="text-small text-ink-muted">{t('invoiceDetail.profit')}</dt>
-          <dd className="tabular mt-1 font-semibold text-success">
-            {invoice.profit === null
-              ? t('invoiceDetail.hidden')
-              : `${formatMoney(invoice.profit)} ₪`}
-          </dd>
-        </div>
+        {invoice.profit !== null && (
+          <div className={card}>
+            <dt className="text-small text-ink-muted">{t('invoiceDetail.profit')}</dt>
+            <dd className="tabular mt-1 font-semibold text-success">
+              {formatMoney(invoice.profit)} ₪
+            </dd>
+          </div>
+        )}
       </dl>
 
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
         <section className="flex flex-col gap-3 rounded-lg border border-border bg-surface-100 shadow-card p-4">
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className="w-full text-body">
               <caption className="sr-only">{invoice.number}</caption>
               <thead>
@@ -214,6 +218,48 @@ export function InvoiceDetailPage() {
           </dl>
           <p className="text-caption text-ink-muted">{t('invoiceDetail.locked')}</p>
         </section>
+
+        {invoice.prescription && (
+          <section
+            aria-labelledby="invoice-prescription"
+            className="flex flex-col gap-2 rounded-lg border border-info/40 bg-surface-100 p-4 shadow-card"
+          >
+            <h2 id="invoice-prescription" className="font-display text-body-strong">
+              {t('prescriptions.card')}
+            </h2>
+            <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-small">
+              <dt className="text-ink-muted">{t('prescriptions.doctor')}</dt>
+              <dd>{invoice.prescription.doctor}</dd>
+              <dt className="text-ink-muted">{t('prescriptions.patient')}</dt>
+              <dd>{invoice.prescription.patient}</dd>
+              {invoice.prescription.patientPhone && (
+                <>
+                  <dt className="text-ink-muted">{t('prescriptions.phone')}</dt>
+                  <dd>
+                    <bdi dir="ltr" className="tabular">
+                      {formatPhone(invoice.prescription.patientPhone)}
+                    </bdi>
+                  </dd>
+                </>
+              )}
+              {invoice.prescription.note && (
+                <>
+                  <dt className="text-ink-muted">{t('prescriptions.note')}</dt>
+                  <dd>{invoice.prescription.note}</dd>
+                </>
+              )}
+            </dl>
+            <div className="flex flex-wrap items-center gap-3">
+              {invoice.prescription.hasImage && (
+                <PrescriptionImageButton id={invoice.prescription.id} />
+              )}
+              <AttachPrescriptionImage
+                prescriptionId={invoice.prescription.id}
+                hasImage={invoice.prescription.hasImage}
+              />
+            </div>
+          </section>
+        )}
 
         <section className="rounded-lg border border-border bg-surface-100 shadow-card p-4">
           <h2 className="font-display text-body-strong">{t('invoiceDetail.log')}</h2>

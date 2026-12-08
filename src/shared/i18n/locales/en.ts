@@ -9,6 +9,9 @@ import { alertsEn } from './alerts.en'
 import { reportsEn } from './reports.en'
 import { tenantsEn } from './tenants.en'
 import { landingEn } from './landing.en'
+import { legalEn } from './legal.en'
+import { payersEn } from './payers.en'
+import { refillsEn } from './refills.en'
 
 /** Typed against Arabic: a missing or extra key fails the type check. */
 export const en: Messages = {
@@ -81,6 +84,13 @@ export const en: Messages = {
     uiKit: 'Component library',
     activate: 'Activate account',
     forgotPassword: 'Forgot password',
+    changePassword: 'New password',
+    prescriptions: 'Prescriptions',
+    refills: 'Refill reminders',
+    payers: 'Insurers & payers',
+    payerDetail: 'Payer account',
+    terms: 'Terms of use',
+    privacy: 'Privacy policy',
     setup: 'Set up the pharmacy',
     gettingStarted: 'Getting started',
     platformRequests: 'Join requests',
@@ -90,6 +100,19 @@ export const en: Messages = {
     activity: 'Activity log',
     main: 'Main menu',
     openMenu: 'Open menu',
+  },
+  planStatus: {
+    graceTitle: 'The plan ended; selling stops in {{count}} days.',
+    graceToday: 'The plan ended; today is the last day of selling.',
+    graceManager: 'Renew so work does not stop.',
+    graceStaff: 'Ask the pharmacy manager to renew.',
+    lapsedTitle: 'The plan has ended.',
+    lapsedManager:
+      'You can see all your data; selling and changes are paused until you pay and the payment is confirmed.',
+    lapsedStaff: 'You can only view data; selling is paused until the manager renews.',
+    suspendedTitle: 'This pharmacy is suspended.',
+    suspendedDetail: 'Its data is kept and can be viewed. Contact the platform team.',
+    pay: 'Pay for the plan',
   },
   shell: {
     assistantTitle: 'AI assistant',
@@ -122,6 +145,8 @@ export const en: Messages = {
     phone: 'Invalid mobile number. It must start with 059 or 056 and have 10 digits',
     password: 'Password must be at least 8 characters and include a number',
     passwordsDiffer: 'The passwords do not match',
+    wrongPassword: 'The current password is wrong',
+    samePassword: 'Choose a password different from the current one',
     terms: 'You need to accept the terms',
     phoneTaken: 'There is already a request or account with this number. Sign in or contact us.',
     serverError: 'Something went wrong on our side. Please try again.',
@@ -229,6 +254,19 @@ export const en: Messages = {
       save: 'Save and sign in',
       saved: 'Password changed. Sign in with the new one.',
       signedOutEverywhere: 'Saving signs out every other device.',
+    },
+    change: {
+      title: 'Choose your password',
+      intro:
+        'You signed in with a temporary password from the manager. Choose your own before you go on; only you will know it.',
+      newPassword: 'New password',
+      confirm: 'Repeat it',
+      save: 'Save and continue',
+      saved: 'Your password is saved',
+      ownTitle: 'Change password',
+      ownIntro: 'Enter your current password, then the new one twice.',
+      current: 'Current password',
+      ownSave: 'Save password',
     },
     setup: {
       title: 'Tell us about your pharmacy',
@@ -351,6 +389,20 @@ export const en: Messages = {
       },
       addTitle: 'Add a pharmacy',
       addSubmit: 'Add and send activation link',
+      linkTitle: 'Activation link for {{pharmacy}}',
+      linkBody:
+        'The link went out on WhatsApp automatically. If it did not arrive, copy it or send it from here. It will not be shown again, but you can make a new one any time.',
+      linkLabel: 'Activation link',
+      linkCopy: 'Copy',
+      linkCopied: 'Copied',
+      linkWhatsapp: 'Send on WhatsApp',
+      linkDone: 'Done',
+      linkExpiry: 'The link works for 48 hours, once.',
+      linkMessage:
+        'Hello {{owner}}, the join request for {{pharmacy}} on PharmaSmart was accepted. Open this link and choose your password; it works for 48 hours:\n{{link}}',
+      waitingActivation: 'Accepted, and waiting for the owner to open the activation link.',
+      newLink: 'New activation link',
+      newLinkSent: 'A new link was made for {{pharmacy}}; the old one stopped working',
     },
   },
   staff: {
@@ -458,6 +510,7 @@ export const en: Messages = {
       settingsChanged: 'Changed {{field}} from {{from}} to {{to}}',
       bulkEdit: 'Edited {{count}} products at once',
       damage: 'Recorded damage: {{product}}',
+      supplierReturn: 'Returned goods to {{supplier}} ({{number}}) worth {{amount}} ₪',
       returnApproved: 'Approved a return from {{invoice}}',
       countStarted: 'Started counting {{section}}',
       login: 'Signed in',
@@ -506,6 +559,19 @@ export const en: Messages = {
     sellByUnitHint: 'On by default; turn it off per product from its page',
     sellAtZero: 'Sell when stock shows zero',
     sellAtZeroHint: 'Best kept off so stock stays right',
+    requirePrescription: 'Require the prescription',
+    rates: 'Exchange rates at the till',
+    payers: 'Insurers & payers',
+    payersHint:
+      'Insurers or organisations that pay part of a patient’s invoice. Their page joins the menu once you add the first one.',
+    payersLink: 'Manage insurers & payers',
+    ratesHint:
+      'When a customer pays in dollars or dinars, the change is given in shekels at this rate. Empty means that currency is not taken.',
+    rateOne: { usd: '1 dollar =', jod: '1 dinar =' },
+    rateLabel: { usd: 'Dollar rate in shekels', jod: 'Dinar rate in shekels' },
+    rateInvalid: 'The rate must be above zero, or leave it empty',
+    requirePrescriptionHint:
+      'A prescription-only medicine sells only with the doctor and patient written down',
     expiryDays: 'Alert me before expiry by',
     minStock: 'Default low-stock level',
     minStockHint: 'Below it the product shows as low',
@@ -526,8 +592,8 @@ export const en: Messages = {
     choosePlan: 'Choose a plan',
     perMonth: '/ month',
     perYear: '/ year',
-    pricePending: '[price]',
-    pricesNote: 'Prices are not set yet; they come from the platform admin.',
+    priceSoon: 'Price coming soon',
+    pricesNote: 'Plans without a price yet get one from the platform admin.',
     recommended: 'Best fit',
     plans: {
       basic: { name: 'Basic', features: 'Two staff · sales, stock and reports' },
@@ -542,6 +608,51 @@ export const en: Messages = {
     downloadCta: 'Download',
     languageHint: 'Per user',
   },
+  subscription: {
+    current: 'Your plan: {{plan}} until {{date}}',
+    howItWorks:
+      'You pay by transfer and upload the receipt. Once the transfer is confirmed, the plan is extended. If the plan ends, work goes on for {{days}} days, then selling and changes pause until payment; your data is never deleted.',
+    history: 'Confirmed payments',
+    until: 'until {{date}}',
+    receiptOpen: 'Receipt',
+    receiptTitle: 'Receipt {{number}}',
+    receiptHeading: 'Subscription receipt — PharmaSmart',
+    receiptNumber: 'Receipt number',
+    receiptTo: 'Pharmacy',
+    receiptDate: 'Confirmed on',
+    receiptPlan: 'Plan',
+    receiptAmount: 'Amount',
+    receiptMethod: 'Payment method',
+    receiptUntil: 'Plan valid until',
+    receiptFooter: 'Receipt for a PharmaSmart subscription.',
+    print: 'Print',
+    choose: 'Choose {{plan}}',
+    title: 'Subscribe to {{plan}}',
+    amount: 'Amount: {{amount}} ₪ {{per}}',
+    step1:
+      'Transfer the amount to the platform account. The transfer details come from the platform admin on WhatsApp.',
+    step1To: 'Transfer the amount to:',
+    transferDetails: 'Transfer details',
+    step2: 'Write how you paid and upload a photo of the receipt.',
+    step3: 'The platform admin checks the payment and your plan starts.',
+    method: 'How you paid',
+    methodHint: 'For example: Bank of Palestine, or Jawwal Pay',
+    receipt: 'Receipt photo',
+    receiptPick: 'Choose the receipt photo',
+    receiptChange: 'Change the photo',
+    send: 'Send the payment',
+    sent: 'Payment received; the platform admin is checking it now',
+    pending:
+      'Your payment for {{plan}} is with the platform admin. Your plan starts once it is confirmed.',
+    rejected: 'The last payment was not accepted: {{reason}}. You can send a new one.',
+    errors: {
+      method: 'Write how you paid',
+      receipt: 'Upload the receipt photo',
+      receiptType: 'The receipt must be an image or a PDF',
+      receiptSize: 'The file is larger than 4 MB',
+      pendingExists: 'A payment is still being checked',
+    },
+  },
   ...catalogEn,
   ...purchasesEn,
   ...stockEn,
@@ -552,6 +663,9 @@ export const en: Messages = {
   ...reportsEn,
   ...tenantsEn,
   ...landingEn,
+  ...legalEn,
+  ...payersEn,
+  ...refillsEn,
   forbidden: {
     title: 'This page is not part of your role',
     body: 'Ask the manager for access.',
@@ -586,6 +700,15 @@ export const en: Messages = {
   network: {
     offline: 'You are offline. Your work is saved and will sync when the connection is back.',
     pending: 'Waiting to sync: {{count}}',
+    failed: 'Not synced: {{count}} · review',
+    reviewTitle: 'Invoices that did not sync',
+    reviewHint:
+      'Made while offline, and the server refused them. Check them with the manager and try again.',
+    retry: 'Try again',
+    reasons: {
+      stock: 'Not enough stock in the system',
+      other: 'The server refused it',
+    },
   },
   comingSoon: {
     title: 'This screen is being built',

@@ -1,3 +1,4 @@
+import type { Payer, PayerStatementLine } from '@/entities/dispensing/payer'
 import type { AssistantMessage } from '@/pages/assistant'
 import type { ActivityEntry } from '@/entities/activity'
 import type { JoinRequest } from '@/entities/platform/join-request'
@@ -269,6 +270,8 @@ function initial() {
       shiftsEnabled: true,
       sellByUnit: true,
       sellAtZero: false,
+      requirePrescription: false,
+      rates: { usd: null as number | null, jod: null as number | null },
     },
     stock: { expiryAlertDays: 90, defaultMinStock: 5, dailyDigest: true },
     print: {
@@ -333,6 +336,25 @@ function initial() {
       pending: string[]
     }[],
     ...initialPurchases(),
+    /** active, or lapsed / suspended to try the read-only banner. */
+    pharmacyStatus: 'active' as 'active' | 'lapsed' | 'suspended',
+    /** The day the plan runs to, when a test moves it; the fixture's otherwise. */
+    planEndsAt: null as string | null,
+    /** Insurers and other payers; none until the manager adds one. */
+    payers: [] as Omit<Payer, 'balance' | 'claims'>[],
+    payerEntries: [] as (PayerStatementLine & { payerId: number; at: string })[],
+    /** Chronic medicines on customers; none until one is added. */
+    refillPlans: [] as {
+      id: number
+      customerId: number
+      productId: number
+      everyDays: number
+      nextDue: string
+      lastFilledOn: string | null
+      remindedAt: string | null
+      active: boolean
+      note: string
+    }[],
     staff,
     activity,
     settings,
@@ -362,6 +384,8 @@ function initial() {
     /** Password reset: the code that "was sent", and the token after verifying it. */
     resetCode: '481927',
     resetTokens: new Set<string>(),
+    /** Who is still on a temporary password and has to choose their own first. */
+    mustChangePassword: new Set<string>(),
   }
 }
 

@@ -26,6 +26,16 @@ function create(input: JoinRequestInput, status: JoinRequest['status']): JoinReq
   return request
 }
 
+/** A fresh activation link for the request; any older one stops working. */
+function issueLink(requestId: number): string {
+  for (const [token, entry] of db.activationTokens) {
+    if (entry.requestId === requestId) db.activationTokens.delete(token)
+  }
+  const token = `mock${requestId}${Math.random().toString(36).slice(2, 10)}`
+  db.activationTokens.set(token, { requestId, expired: false })
+  return `${window.location.origin}/activate/${token}`
+}
+
 function phoneTaken(phone: string): boolean {
   return db.joinRequests.some(
     (request) => request.phone === normalizePhone(phone) && request.status !== 'rejected',
@@ -90,14 +100,21 @@ export const joinRequestHandlers = [
         { status: 422 },
       )
     }
-    return HttpResponse.json({ data: create(input, 'approved') }, { status: 201 })
+    const created = create(input, 'approved')
+    return HttpResponse.json(
+      { data: { ...created, activationLink: issueLink(created.id) } },
+      { status: 201 },
+    )
   }),
 
   http.post(apiUrl('/api/platform/join-requests/:id/approve'), ({ params }) => {
     const request = db.joinRequests.find((item) => item.id === Number(params['id']))
     if (!request) return HttpResponse.json({ message: 'Not found.' }, { status: 404 })
+    if (request.status === 'activated') {
+      return HttpResponse.json({ message: 'Already activated.' }, { status: 409 })
+    }
     request.status = 'approved'
-    return HttpResponse.json({ data: request })
+    return HttpResponse.json({ data: { ...request, activationLink: issueLink(request.id) } })
   }),
 
   http.post(apiUrl('/api/platform/join-requests/:id/reject'), async ({ params, request }) => {

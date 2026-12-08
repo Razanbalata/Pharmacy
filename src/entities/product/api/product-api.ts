@@ -1,4 +1,5 @@
 import { http } from '@/shared/api'
+import type { TillCatalog, TillProduct } from '../model/till'
 import { env } from '@/shared/config'
 import type {
   BulkChanges,
@@ -23,6 +24,12 @@ export async function listProducts(filters: ProductFilters): Promise<ProductPage
       perPage: filters.perPage,
     },
   })
+}
+
+/** Every active product with its units and batches, for the till's copy on the device. */
+export async function getTillCatalog(): Promise<TillCatalog> {
+  const response = await http.get<{ data: TillProduct[]; at: string }>('/api/products/till')
+  return { products: response.data, at: response.at }
 }
 
 export async function getProduct(id: number): Promise<ProductDetail> {

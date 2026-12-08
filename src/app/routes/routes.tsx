@@ -62,9 +62,19 @@ export const routes: RouteObject[] = [
             async () => (await import('@/pages/sales/invoice-detail')).InvoiceDetailPage,
           ),
           guarded(
+            paths.prescriptions,
+            'invoices',
+            async () => (await import('@/pages/sales/prescriptions')).PrescriptionsPage,
+          ),
+          guarded(
             paths.returns,
             'returns',
             async () => (await import('@/pages/sales/returns')).ReturnsPage,
+          ),
+          guarded(
+            paths.refills,
+            'customers',
+            async () => (await import('@/pages/customers/refills')).RefillsPage,
           ),
           guarded(
             paths.customers,
@@ -173,6 +183,16 @@ export const routes: RouteObject[] = [
             async () => (await import('@/pages/finance/expenses')).ExpensesPage,
           ),
           guarded(
+            paths.payers,
+            'finance',
+            async () => (await import('@/pages/finance/payers')).PayersPage,
+          ),
+          guarded(
+            paths.payerDetail,
+            'finance',
+            async () => (await import('@/pages/finance/payer-statement')).PayerStatementPage,
+          ),
+          guarded(
             paths.reports,
             'reports',
             async () => (await import('@/pages/reports')).ReportsPage,
@@ -230,6 +250,9 @@ export const routes: RouteObject[] = [
           ),
           guarded(paths.pos, 'sales', async () => (await import('@/pages/sales/pos')).PosPage),
           page(paths.setup, async () => ({ Component: (await import('@/pages/setup')).SetupPage })),
+          page(paths.changePassword, async () => ({
+            Component: (await import('@/pages/auth/change-password')).ChangePasswordPage,
+          })),
         ],
       },
       page(paths.welcome, async () => ({
@@ -244,6 +267,12 @@ export const routes: RouteObject[] = [
       })),
       page(paths.forgotPassword, async () => ({
         Component: (await import('@/pages/auth/forgot-password')).ForgotPasswordPage,
+      })),
+      page(paths.terms, async () => ({
+        Component: (await import('@/pages/legal')).TermsPage,
+      })),
+      page(paths.privacy, async () => ({
+        Component: (await import('@/pages/legal')).PrivacyPage,
       })),
     ],
   },

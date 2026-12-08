@@ -235,7 +235,7 @@ export function ProductDetailPage() {
             {product.batches.length === 0 ? (
               <p className="text-small text-ink-muted">{t('products.detail.noBatches')}</p>
             ) : (
-              <div className="overflow-x-auto">
+              <div className="relative overflow-x-auto">
                 <table className="w-full text-body">
                   <caption className="sr-only">{t('products.detail.batches')}</caption>
                   <thead>

@@ -21,7 +21,7 @@ export interface SalesReport extends ReportRange {
   previous: { sales: number; invoices: number; average: number }
   /** A bar per day, or per month for the year. */
   series: { unit: 'day' | 'month'; points: { date: string; total: number }[] }
-  byMethod: { cash: number; bank: number; credit: number }
+  byMethod: { cash: number; bank: number; credit: number; payer?: number }
   byStaff: { id: number; name: string; total: number; invoices: number }[]
   /** Only invoices kept line by line know their products. */
   top: { productId: number; name: string; quantity: number; unit: string; total: number }[]

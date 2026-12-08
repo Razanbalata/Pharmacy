@@ -85,6 +85,7 @@ export const MOVEMENT_KINDS = [
   'sale',
   'purchase',
   'return',
+  'supplierReturn',
   'count',
   'damage',
   'opening',

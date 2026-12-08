@@ -30,7 +30,11 @@ export function SalesView({
 
   if (!data) return <SkeletonRows rows={8} />
   const { byMethod } = data
-  const paid = byMethod.cash + byMethod.bank + byMethod.credit
+  const paid = byMethod.cash + byMethod.bank + byMethod.credit + (byMethod.payer ?? 0)
+  // The payer row shows only once a payer has covered something.
+  const methods = (['cash', 'bank', 'credit', 'payer'] as const).filter(
+    (key) => key !== 'payer' || (byMethod.payer ?? 0) > 0,
+  )
   const share = (value: number) => (paid > 0 ? Math.round((value / paid) * 100) : 0)
   const staffMax = Math.max(0, ...data.byStaff.map((member) => member.total))
   const unit = data.series.unit
@@ -49,10 +53,7 @@ export function SalesView({
     [],
     ...data.series.points.map((point) => [point.date, point.total]),
     [],
-    ...(['cash', 'bank', 'credit'] as const).map((key) => [
-      t(`reports.sales.methods.${key}`),
-      byMethod[key],
-    ]),
+    ...methods.map((key) => [t(`reports.sales.methods.${key}`), byMethod[key] ?? 0]),
     [],
     ...data.byStaff.map((member) => [member.name, member.total, member.invoices]),
   ]
@@ -103,16 +104,16 @@ export function SalesView({
       <div className="grid gap-5 lg:grid-cols-2">
         <Card id="sales-method" title={t('reports.sales.byMethod')}>
           <ul className="flex flex-col gap-3">
-            {(['cash', 'bank', 'credit'] as const).map((key) => (
+            {methods.map((key) => (
               <ShareBar
                 key={key}
                 label={t(`reports.sales.methods.${key}`)}
                 value={t('reports.sales.share', {
-                  amount: formatMoney(byMethod[key]),
-                  share: share(byMethod[key]),
+                  amount: formatMoney(byMethod[key] ?? 0),
+                  share: share(byMethod[key] ?? 0),
                 })}
                 max={paid}
-                sub={byMethod[key]}
+                sub={byMethod[key] ?? 0}
               />
             ))}
           </ul>

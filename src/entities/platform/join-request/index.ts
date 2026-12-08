@@ -1,5 +1,6 @@
 export type {
   ActivationInfo,
+  ApprovedJoinRequest,
   JoinRequest,
   JoinRequestInput,
   JoinRequestStatus,
@@ -14,3 +15,4 @@ export {
   submitJoinRequest,
 } from './api/join-request-api'
 export { joinRequestQueries } from './api/queries'
+export { ActivationLinkDialog } from './ui/ActivationLinkDialog'

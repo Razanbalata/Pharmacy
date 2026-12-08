@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import {
@@ -52,8 +52,14 @@ export function StaffFormDrawer({ open, onClose, member }: StaffFormDrawerProps)
     resolver: zodResolver(staffSchema),
     values: defaults(member),
   })
-  const { register, formState, control, handleSubmit, setError } = form
+  const { register, formState, control, handleSubmit, setError, reset } = form
   const role = useWatch({ control, name: 'role' })
+
+  // Each time the drawer opens it starts from the member's saved values, or a blank form for a
+  // new one, so ticks from the last person added do not carry over to the next.
+  useEffect(() => {
+    if (open) reset(defaults(member))
+  }, [open, member, reset])
 
   const mutation = useMutation({
     mutationFn: async (values: StaffFormValues) => {

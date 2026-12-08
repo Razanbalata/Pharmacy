@@ -7,6 +7,7 @@ import { useCurrentUser } from '@/entities/session'
 import { STATEMENT_PERIODS, supplierQueries, type StatementPeriod } from '@/entities/supplier'
 import { SupplierFormDrawer } from '@/features/supplier/manage'
 import { SupplierPaymentDrawer } from '@/features/supplier/record-payment'
+import { SupplierReturnDrawer } from '@/features/supplier/return-goods'
 import { paths, to } from '@/shared/config'
 import { cn } from '@/shared/lib/cn'
 import { formatMoney } from '@/shared/lib/money'
@@ -23,7 +24,7 @@ export function SupplierStatementPage() {
   const { t, i18n } = useTranslation()
   const id = Number(useParams().id)
   const [period, setPeriod] = useState<StatementPeriod>('month')
-  const [open, setOpen] = useState<'edit' | 'pay' | null>(null)
+  const [open, setOpen] = useState<'edit' | 'pay' | 'return' | null>(null)
   const { data: user } = useCurrentUser()
   const { data, isPending, isError } = useQuery({
     ...supplierQueries.statement(id, period),
@@ -95,6 +96,9 @@ export function SupplierStatementPage() {
           <Button size="sm" variant="secondary" onClick={() => setOpen('edit')}>
             {t('suppliers.statement.edit')}
           </Button>
+          <Button size="sm" variant="secondary" onClick={() => setOpen('return')}>
+            {t('suppliers.statement.returnGoods')}
+          </Button>
           {supplier.balance > 0 && (
             <Button size="sm" onClick={() => setOpen('pay')}>
               {t('suppliers.statement.pay')}
@@ -116,6 +120,12 @@ export function SupplierStatementPage() {
           <p className="text-small text-ink-muted">{t('suppliers.statement.paid')}</p>
           <p className="tabular mt-1 font-display text-title">{formatMoney(data.paid)} ₪</p>
         </div>
+        {data.returned > 0 && (
+          <div className="rounded-lg border border-border bg-surface-100 shadow-card p-4">
+            <p className="text-small text-ink-muted">{t('suppliers.statement.returned')}</p>
+            <p className="tabular mt-1 font-display text-title">{formatMoney(data.returned)} ₪</p>
+          </div>
+        )}
         {data.draft && (
           <div className="rounded-lg border border-border bg-surface-100 shadow-card p-4">
             <p className="text-small text-ink-muted">{t('suppliers.statement.draft')}</p>
@@ -181,6 +191,13 @@ export function SupplierStatementPage() {
                         {t('suppliers.statement.invoice', { number: line.reference })}
                       </span>
                     )
+                  ) : line.kind === 'return' ? (
+                    <span className="font-semibold">
+                      {t('suppliers.statement.return')}{' '}
+                      <bdi dir="ltr" className="tabular font-normal text-ink-muted">
+                        {line.reference}
+                      </bdi>
+                    </span>
                   ) : (
                     <span className="font-semibold">
                       {t('suppliers.statement.payment', {
@@ -216,6 +233,9 @@ export function SupplierStatementPage() {
       )}
       {open === 'pay' && (
         <SupplierPaymentDrawer open supplier={supplier} onClose={() => setOpen(null)} />
+      )}
+      {open === 'return' && (
+        <SupplierReturnDrawer open supplier={supplier} onClose={() => setOpen(null)} />
       )}
     </div>
   )

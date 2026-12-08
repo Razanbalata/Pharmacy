@@ -32,7 +32,7 @@ export function UnitsEditor({ control, register, errors }: UnitsEditorProps) {
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="overflow-x-auto">
+      <div className="relative overflow-x-auto">
         <table className="w-full text-body">
           <caption className="sr-only">{t('products.form.units')}</caption>
           <thead>

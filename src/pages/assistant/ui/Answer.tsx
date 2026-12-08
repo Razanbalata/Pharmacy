@@ -14,7 +14,7 @@ export function Answer({ blocks }: { blocks: AssistantBlock[] }) {
         if (block.type === 'text') return <p key={key}>{block.text}</p>
         if (block.type === 'table') {
           return (
-            <div key={key} className="overflow-x-auto rounded-md border border-border">
+            <div key={key} className="relative overflow-x-auto rounded-md border border-border">
               <table className="w-full text-small">
                 <thead>
                   <tr className="border-b border-border bg-surface-200/60">

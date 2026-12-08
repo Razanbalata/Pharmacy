@@ -1,4 +1,10 @@
-import type { HeldSale, InvoiceLine, InvoicePayment, InvoiceStatus } from '@/entities/invoice'
+import type {
+  HeldSale,
+  InvoiceLine,
+  InvoicePayment,
+  InvoicePrescription,
+  InvoiceStatus,
+} from '@/entities/invoice'
 import type { RefundMethod } from '@/entities/sale-return'
 import type { StoredProduct } from './catalog-data'
 
@@ -36,6 +42,8 @@ export interface StoredInvoice {
   payment: InvoicePayment
   status: InvoiceStatus
   log: { at: string; text: string }[]
+  prescription?: InvoicePrescription
+  payer?: { id: number; name: string; member: string | null }
 }
 
 export interface StoredReturn {

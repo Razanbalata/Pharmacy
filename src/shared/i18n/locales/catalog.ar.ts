@@ -112,6 +112,7 @@ export const catalogAr = {
         sale: 'بيع',
         purchase: 'استلام',
         return: 'مرتجع',
+        supplierReturn: 'مرتجع للمورد',
         count: 'تسوية جرد',
         damage: 'تالف',
         opening: 'مخزون افتتاحي',

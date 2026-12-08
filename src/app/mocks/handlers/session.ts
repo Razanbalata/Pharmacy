@@ -15,7 +15,20 @@ function findRole(login: string): MockRole | undefined {
 function signedIn(role: MockRole) {
   const user = users[role]
   if (user.role === 'platform_owner') return user
-  return { ...user, pharmacy: { ...user.pharmacy, onboardingDone: db.onboarding.dismissed } }
+  return {
+    ...user,
+    mustChangePassword: db.mustChangePassword.has(role),
+    pharmacy: {
+      ...user.pharmacy,
+      onboardingDone: db.onboarding.dismissed,
+      planEndsAt: db.planEndsAt ?? user.pharmacy.planEndsAt,
+      status: db.pharmacyStatus,
+      uses: {
+        prescriptions: db.invoices.some((invoice) => invoice.prescription),
+        payers: db.payers.length > 0,
+      },
+    },
+  }
 }
 
 /** Piece 1-a: csrf cookie, login, current user, logout. */
@@ -91,6 +104,20 @@ export const passwordHandlers = [
       return HttpResponse.json({ message: 'Invalid token.' }, { status: 422 })
     }
     db.resetTokens.delete(body.resetToken)
+    return new HttpResponse(null, { status: 204 })
+  }),
+
+  http.put(apiUrl('/api/me/password'), async ({ request }) => {
+    const role = mockRole()
+    if (!role) return HttpResponse.json({ message: 'Unauthenticated.' }, { status: 401 })
+    const body = (await request.json()) as { currentPassword?: string }
+    if (!db.mustChangePassword.has(role) && body.currentPassword !== MOCK_PASSWORD) {
+      return HttpResponse.json(
+        { message: 'The given data was invalid.', errors: { currentPassword: ['wrongPassword'] } },
+        { status: 422 },
+      )
+    }
+    db.mustChangePassword.delete(role)
     return new HttpResponse(null, { status: 204 })
   }),
 ]

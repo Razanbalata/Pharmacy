@@ -29,8 +29,17 @@ function PlanLine({ user }: { user: CurrentUser }) {
 export function Sidebar({ user, onNavigate }: SidebarProps) {
   const { t } = useTranslation()
   const { data: alerts } = useAlertSummary()
-  const groups = navigationFor(user.role)
+  const groups = navigationFor(user.role, user.pharmacy.uses)
   const { pathname } = useLocation()
+  // A deeper item owns its address: on /customers/refills only "refills" lights up, not "customers".
+  const itemPaths = groups.flatMap((group) => group.items.map((item) => paths[item.key]))
+  const shadowed = (own: string) =>
+    itemPaths.some(
+      (other) =>
+        other !== own &&
+        other.startsWith(`${own}/`) &&
+        (pathname === other || pathname.startsWith(`${other}/`)),
+    )
 
   return (
     <nav
@@ -66,7 +75,7 @@ export function Sidebar({ user, onNavigate }: SidebarProps) {
                 <NavLink
                   key={item.key}
                   to={paths[item.key]}
-                  end={item.key === 'dashboard'}
+                  end={item.key === 'dashboard' || shadowed(paths[item.key])}
                   onClick={onNavigate}
                   className={({ isActive }) =>
                     cn(

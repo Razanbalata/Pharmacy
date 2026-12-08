@@ -66,6 +66,11 @@ export const alertsEn: typeof alertsAr = {
         title: 'The trial ends in {{days}} days',
         detail: 'Choose a plan so selling does not stop',
       },
+      planEnding: {
+        title: 'The plan ends in {{days}} days',
+        ended: 'The plan ended {{days}} days ago',
+        detail: 'Renew from Settings so selling does not stop',
+      },
     },
     actions: {
       damage: 'Write off',

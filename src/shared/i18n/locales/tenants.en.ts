@@ -113,6 +113,15 @@ export const tenantsEn: typeof tenantsAr = {
     pricesNote: 'Prices are not set yet. Once set here, every pharmacy sees them in its settings.',
     savePrice: 'Save price',
     priceSaved: '{{plan}} price saved',
+    transferTitle: 'Transfer details',
+    transferLabel: 'Where pharmacies send the money',
+    transferHint:
+      'Shown to a pharmacy when it picks a plan and pays. Write the bank or wallet, the account holder and the number.',
+    transferPlaceholder:
+      'For example:\nBank of Palestine, in the name of …, account …\nJawwal Pay to …',
+    transferSave: 'Save transfer details',
+    transferSaved: 'Transfer details saved; pharmacies see them now',
+    transferTooLong: 'Too long; keep it under 1000 characters',
     priceInvalid: 'Enter a price above zero',
     payments: 'Payments',
     pending: '{{count}} waiting to be confirmed',

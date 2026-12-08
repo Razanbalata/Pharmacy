@@ -7,8 +7,10 @@ import type {
   SupplierInput,
   SupplierOption,
   SupplierPaymentInput,
-  SuppliersSummary,
+  SupplierReturn,
+  SupplierReturnInput,
   SupplierStatement,
+  SuppliersSummary,
 } from '../model/types'
 
 export async function listSupplierOptions(): Promise<SupplierOption[]> {
@@ -55,6 +57,23 @@ export async function recordSupplierPayment(
   ).data
 }
 
+/** Sends goods back; returns the record and what is owed afterwards. */
+export async function createSupplierReturn(
+  id: number,
+  input: SupplierReturnInput,
+): Promise<SupplierReturn & { balance: number }> {
+  return (
+    await http.post<{ data: SupplierReturn & { balance: number } }>(
+      `/api/suppliers/${id}/returns`,
+      input,
+    )
+  ).data
+}
+
+export async function listSupplierReturns(id: number): Promise<SupplierReturn[]> {
+  return (await http.get<{ data: SupplierReturn[] }>(`/api/suppliers/${id}/returns`)).data
+}
+
 export const supplierQueries = {
   all: ['suppliers'] as const,
   options: () =>
@@ -69,6 +88,11 @@ export const supplierQueries = {
       queryKey: [...supplierQueries.all, 'statement', id, period],
       queryFn: () => getStatement(id, period),
       placeholderData: keepPreviousData,
+    }),
+  returns: (id: number) =>
+    queryOptions({
+      queryKey: [...supplierQueries.all, 'returns', id],
+      queryFn: () => listSupplierReturns(id),
     }),
   openInvoices: (id: number) =>
     queryOptions({

@@ -138,7 +138,7 @@ export function CustomerPaymentDrawer({ open, onClose, customer }: CustomerPayme
               </bdi>
             </p>
             <p className="tabular text-caption text-ink-muted">
-              <bdi dir="ltr">{date.format(new Date(done.at))}</bdi>
+              <bdi>{date.format(new Date(done.at))}</bdi>
             </p>
           </div>
           <dl className="flex flex-col gap-2">

@@ -113,6 +113,7 @@ export const catalogEn: typeof catalogAr = {
         sale: 'Sale',
         purchase: 'Received',
         return: 'Return',
+        supplierReturn: 'Returned to supplier',
         count: 'Count adjustment',
         damage: 'Damage',
         opening: 'Opening stock',

@@ -179,9 +179,16 @@ export const stockHandlers = [
             reference: movement.reference,
             link: order
               ? { type: 'order' as const, id: order.id }
-              : movement.kind === 'damage'
-                ? { type: 'damage' as const, id: 0 }
-                : null,
+              : movement.kind === 'supplierReturn'
+                ? {
+                    type: 'supplier' as const,
+                    id:
+                      db.supplierReturns.find((entry) => entry.number === movement.reference)
+                        ?.supplierId ?? 0,
+                  }
+                : movement.kind === 'damage'
+                  ? { type: 'damage' as const, id: 0 }
+                  : null,
             actor: movement.actor,
           }
         }),

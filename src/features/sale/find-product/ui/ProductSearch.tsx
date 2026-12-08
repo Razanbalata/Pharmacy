@@ -1,7 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
 import { useDeferredValue, useEffect, useState, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { productQueries, type ProductSummary } from '@/entities/product'
+import { productQueries, readTill, searchTill, type ProductSummary } from '@/entities/product'
+import { ApiError } from '@/shared/api'
+import { useOnlineStatus } from '@/shared/lib/offline'
 import { cn } from '@/shared/lib/cn'
 import { daysUntil, formatMonthYear } from '@/shared/lib/date'
 import { formatMoney } from '@/shared/lib/money'
@@ -65,8 +67,15 @@ export function ProductSearch() {
   const [active, setActive] = useState(0)
   const deferred = useDeferredValue(search)
   const searching = deferred.trim().length >= 2
-  const { data } = useQuery({ ...productQueries.list(filters(deferred)), enabled: searching })
-  const results = searching ? (data?.data ?? []).filter((item) => item.active) : []
+  const online = useOnlineStatus()
+  const { data, error } = useQuery({
+    ...productQueries.list(filters(deferred)),
+    enabled: searching && online,
+  })
+  // No connection: the search runs on the copy of the catalog kept on the device.
+  const offline = !online || (error instanceof ApiError && error.status === 0)
+  const found = offline ? searchTill(readTill()?.products ?? [], deferred) : (data?.data ?? [])
+  const results = searching ? found.filter((item) => item.active) : []
   const addToCart = useAddToCart()
 
   // The till opens ready to scan.

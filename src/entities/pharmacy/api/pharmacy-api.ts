@@ -1,4 +1,5 @@
 import { http } from '@/shared/api'
+import { env } from '@/shared/config'
 import type {
   OnboardingStatus,
   PharmacyProfile,
@@ -6,14 +7,23 @@ import type {
   StartMethod,
 } from '../model/types'
 
+/**
+ * The API sends the logo as a path ("/storage/..."). It lives on the API server, which can be on another
+ * address than the app, so the path is resolved against the API address.
+ */
+export function withAbsoluteLogo(profile: PharmacyProfile): PharmacyProfile {
+  if (!profile.logoUrl) return profile
+  return { ...profile, logoUrl: new URL(profile.logoUrl, env.VITE_API_URL).toString() }
+}
+
 export async function getPharmacyProfile(): Promise<PharmacyProfile> {
   const response = await http.get<{ data: PharmacyProfile }>('/api/pharmacy')
-  return response.data
+  return withAbsoluteLogo(response.data)
 }
 
 export async function updatePharmacyProfile(input: PharmacyProfileInput): Promise<PharmacyProfile> {
   const response = await http.put<{ data: PharmacyProfile }>('/api/pharmacy', input)
-  return response.data
+  return withAbsoluteLogo(response.data)
 }
 
 /** Logo for receipts and invoices. Saved right away, apart from the settings form. */
@@ -21,7 +31,7 @@ export async function uploadPharmacyLogo(file: File): Promise<PharmacyProfile> {
   const body = new FormData()
   body.append('logo', file)
   const response = await http.post<{ data: PharmacyProfile }>('/api/pharmacy/logo', body)
-  return response.data
+  return withAbsoluteLogo(response.data)
 }
 
 export async function getCities(): Promise<string[]> {

@@ -8,6 +8,8 @@ import { Drawer } from '@/shared/ui/dialog'
 import { PageSkeleton } from '@/shared/ui/skeleton'
 import { CommandPalette, usePaletteHotkey, usePaletteStore } from '@/widgets/command-palette'
 import { Sidebar } from '@/widgets/sidebar'
+import { OfflineSync } from '@/widgets/network-status'
+import { PlanStatusBanner } from '@/widgets/plan-status'
 import { Topbar } from '@/widgets/topbar'
 import { AppSkeleton } from './AppSkeleton'
 import { skeletonFor } from './skeletons'
@@ -30,11 +32,13 @@ export function AppLayout() {
     return <Navigate to={location.pathname === '/' ? paths.welcome : paths.login} replace />
   if (isPending || !user) return <AppSkeleton />
   if (isPlatformOwner(user)) return <Navigate to={paths.platformRequests} replace />
+  if (user.mustChangePassword) return <Navigate to={paths.changePassword} replace />
 
   const nextPath = navigation.state === 'loading' ? navigation.location.pathname : null
 
   return (
     <div className="flex min-h-dvh">
+      <OfflineSync />
       <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 lg:block">
         <Sidebar user={user} />
       </aside>
@@ -55,6 +59,7 @@ export function AppLayout() {
           onOpenMenu={() => setMenuOpen(true)}
           onOpenSearch={() => openPalette(true)}
         />
+        <PlanStatusBanner user={user} />
         <main className="mx-auto w-full max-w-[1800px] flex-1 px-4 py-5 sm:px-6 lg:px-8 lg:py-7">
           {nextPath ? <PageSkeleton variant={skeletonFor(nextPath)} /> : <Outlet />}
         </main>

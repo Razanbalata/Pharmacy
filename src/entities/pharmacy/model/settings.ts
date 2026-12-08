@@ -11,6 +11,10 @@ export interface PharmacySettings {
     shiftsEnabled: boolean
     sellByUnit: boolean
     sellAtZero: boolean
+    /** A prescription-only medicine is sold only with the prescription written down. */
+    requirePrescription: boolean
+    /** Shekels for one dollar and for one dinar; null: that currency is not taken at the till. */
+    rates: { usd: number | null; jod: number | null }
   }
   stock: {
     expiryAlertDays: number

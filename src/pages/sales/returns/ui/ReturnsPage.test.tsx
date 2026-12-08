@@ -14,7 +14,7 @@ describe('ReturnsPage', () => {
     await userEvent.clear(screen.getByLabelText('رقم الفاتورة'))
     await userEvent.type(screen.getByLabelText('رقم الفاتورة'), 'INV-000241')
     await userEvent.click(screen.getByRole('button', { name: 'ابحثي' }))
-    expect(await screen.findByText(/INV-000241 ·/)).toBeInTheDocument()
+    expect(await screen.findByText('INV-000241', { selector: 'bdi' })).toBeInTheDocument()
     expect(screen.getByText(/محمود عياد · 103.00 ₪/)).toBeInTheDocument()
     expect(screen.getByText(/ضمن مدة الإرجاع/)).toBeInTheDocument()
   })

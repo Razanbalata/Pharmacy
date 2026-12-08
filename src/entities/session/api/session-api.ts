@@ -50,3 +50,14 @@ export async function verifyResetCode(input: { login: string; code: string }): P
 export function resetPassword(input: { resetToken: string; password: string }): Promise<void> {
   return http.post<void>('/api/password/reset', input)
 }
+
+/** The signed-in person picks a new password; the current one is not asked on a temporary one. */
+export function changeOwnPassword(input: {
+  currentPassword?: string
+  password: string
+}): Promise<void> {
+  return http.put<void>('/api/me/password', {
+    ...input,
+    password_confirmation: input.password,
+  })
+}

@@ -249,5 +249,13 @@ export function initialPlatform() {
     pro: null,
     yearly: null,
   }
-  return { platformPharmacies: pharmacies, subscriptionPayments: payments, planPrices }
+  return {
+    platformPharmacies: pharmacies,
+    subscriptionPayments: payments,
+    planPrices,
+    /** Where pharmacies send the money; not written yet. */
+    transferDetails: null as string | null,
+    /** When each confirmed payment was confirmed and the day its plan runs to, for the receipt. */
+    paymentPeriods: {} as Record<number, { confirmedAt: string; paidUntil: string }>,
+  }
 }
