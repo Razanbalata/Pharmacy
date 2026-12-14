@@ -19,9 +19,19 @@ import { formatMoney } from '@/shared/lib/money'
 import { daysUntil } from '@/shared/lib/date'
 import { PageSkeleton } from '@/shared/ui/skeleton'
 import { useActiveSection } from '../model/useActiveSection'
+import { PaymentAccountsSection } from './PaymentAccountsSection'
 import { SubscriptionReceipts } from './SubscriptionReceipts'
 
-const SECTIONS = ['pharmacy', 'sale', 'stock', 'print', 'plan', 'backup', 'look'] as const
+const SECTIONS = [
+  'pharmacy',
+  'sale',
+  'accounts',
+  'stock',
+  'print',
+  'plan',
+  'backup',
+  'look',
+] as const
 function PlanSection() {
   const { t } = useTranslation()
   const { data: user } = useCurrentUser()
@@ -169,6 +179,7 @@ export function SettingsPage() {
     <SettingsForm
       profile={profile.data}
       settings={settings.data}
+      afterSale={<PaymentAccountsSection />}
       header={
         <>
           <h1 className="font-display text-display">{t('settings.title')}</h1>

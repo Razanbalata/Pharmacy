@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { AccountPicker } from '@/entities/payment-account'
 import { purchaseQueries } from '@/entities/purchase-order'
 import {
   PAYMENT_METHODS,
@@ -41,6 +42,7 @@ export function SupplierPaymentDrawer({ open, onClose, supplier }: SupplierPayme
   const [date, setDate] = useState(today())
   const [orderId, setOrderId] = useState<number | null>(null)
   const [note, setNote] = useState('')
+  const [accountId, setAccountId] = useState<number | null>(null)
   const [error, setError] = useState<string | undefined>()
   const { data: invoices = [] } = useQuery({
     ...supplierQueries.openInvoices(supplier.id),
@@ -59,6 +61,7 @@ export function SupplierPaymentDrawer({ open, onClose, supplier }: SupplierPayme
         date,
         orderId,
         note: note.trim(),
+        paymentAccountId: method === 'bank' ? accountId : null,
       }),
     onSuccess: async (result) => {
       await queryClient.invalidateQueries({ queryKey: supplierQueries.all })
@@ -177,6 +180,13 @@ export function SupplierPaymentDrawer({ open, onClose, supplier }: SupplierPayme
                 </span>
               </span>
             </label>
+          )}
+          {method === 'bank' && (
+            <AccountPicker
+              label={t('paymentAccounts.paidFrom')}
+              value={accountId}
+              onChange={setAccountId}
+            />
           )}
         </div>
 

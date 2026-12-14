@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { damageQueries } from '@/entities/damage-record'
 import { invoiceQueries, type Invoice } from '@/entities/invoice'
+import { AccountPicker } from '@/entities/payment-account'
 import { pharmacyQueries } from '@/entities/pharmacy'
 import { productQueries } from '@/entities/product'
 import {
@@ -52,6 +53,7 @@ export function ReturnForm({ invoice, onDone }: ReturnFormProps) {
 
   const [entries, setEntries] = useState<Record<number, Entry>>({})
   const [refund, setRefund] = useState<RefundMethod>('cash')
+  const [accountId, setAccountId] = useState<number | null>(null)
   const [approverId, setApproverId] = useState<number | null>(self)
   const [problem, setProblem] = useState<string | null>(null)
 
@@ -90,6 +92,7 @@ export function ReturnForm({ invoice, onDone }: ReturnFormProps) {
         invoiceId: invoice.id,
         refund,
         approverId: approverId ?? 0,
+        paymentAccountId: refund === 'bank' ? accountId : null,
         lines: chosen.map(({ line, entry }) => ({
           productId: line.productId,
           batch: line.batch,
@@ -278,6 +281,14 @@ export function ReturnForm({ invoice, onDone }: ReturnFormProps) {
               </label>
             ))}
           </fieldset>
+          {refund === 'bank' && (
+            <AccountPicker
+              label={t('paymentAccounts.refundFrom')}
+              value={accountId}
+              onChange={setAccountId}
+              className="max-w-xs"
+            />
+          )}
           <Field
             label={t('returns.approver')}
             hint={t('returns.approverHint')}

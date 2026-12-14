@@ -91,7 +91,13 @@ export interface ReceiveLineInput {
 export interface ReceiveInput {
   supplierInvoice: string
   lines: ReceiveLineInput[]
-  payment: { amount: number; method: PaymentMethod; fromDrawer: boolean }
+  payment: {
+    amount: number
+    method: PaymentMethod
+    fromDrawer: boolean
+    /** The pharmacy account a bank transfer went out from. */
+    accountId?: number | null
+  }
 }
 
 export interface ReceiveResult {

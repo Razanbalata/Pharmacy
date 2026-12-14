@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { AccountPicker } from '@/entities/payment-account'
 import { productQueries } from '@/entities/product'
 import {
   purchaseQueries,
@@ -71,6 +72,7 @@ export function ReceiveForm({ order, onDone }: ReceiveFormProps) {
   )
   const [paid, setPaid] = useState('0')
   const [source, setSource] = useState<Source>('drawer')
+  const [accountId, setAccountId] = useState<number | null>(null)
   const [checked, setChecked] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
 
@@ -112,7 +114,12 @@ export function ReceiveForm({ order, onDone }: ReceiveFormProps) {
           expiry: line.expiry,
           cost: Number(line.cost) || 0,
         })),
-        payment: { amount: paidValue, method: METHOD[source], fromDrawer: source === 'drawer' },
+        payment: {
+          amount: paidValue,
+          method: METHOD[source],
+          fromDrawer: source === 'drawer',
+          accountId: source === 'bank' ? accountId : null,
+        },
       }),
     onSuccess: async (result) => {
       await queryClient.invalidateQueries({ queryKey: purchaseQueries.all })
@@ -313,6 +320,13 @@ export function ReceiveForm({ order, onDone }: ReceiveFormProps) {
           </Field>
           {source === 'drawer' && (
             <p className="text-caption text-ink-muted">{t('purchases.receive.drawerNote')}</p>
+          )}
+          {source === 'bank' && (
+            <AccountPicker
+              label={t('paymentAccounts.paidFrom')}
+              value={accountId}
+              onChange={setAccountId}
+            />
           )}
         </section>
 

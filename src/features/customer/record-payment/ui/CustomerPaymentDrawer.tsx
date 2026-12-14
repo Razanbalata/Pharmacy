@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -9,6 +9,7 @@ import {
   type CustomerPaymentMethod,
   type CustomerPaymentResult,
 } from '@/entities/customer'
+import { AccountPicker, accountLabel, paymentAccountQueries } from '@/entities/payment-account'
 import { useCurrentUser } from '@/entities/session'
 import { shiftQueries } from '@/entities/shift'
 import { ApiError } from '@/shared/api'
@@ -37,6 +38,9 @@ export function CustomerPaymentDrawer({ open, onClose, customer }: CustomerPayme
   const { data: user } = useCurrentUser()
   const [amount, setAmount] = useState(String(customer.debt))
   const [method, setMethod] = useState<CustomerPaymentMethod>('cash')
+  const [accountId, setAccountId] = useState<number | null>(null)
+  const { data: accounts = [] } = useQuery({ ...paymentAccountQueries.options(), enabled: open })
+  const account = method === 'bank' ? accounts.find((item) => item.id === accountId) : undefined
   const [print, setPrint] = useState(true)
   const [send, setSend] = useState(Boolean(customer.phone))
   const [error, setError] = useState<string | undefined>()
@@ -47,7 +51,12 @@ export function CustomerPaymentDrawer({ open, onClose, customer }: CustomerPayme
   const after = Number.isFinite(value) ? roundMoney(customer.debt - value) : customer.debt
 
   const save = useMutation({
-    mutationFn: () => recordCustomerPayment(customer.id, { amount: value, method }),
+    mutationFn: () =>
+      recordCustomerPayment(customer.id, {
+        amount: value,
+        method,
+        paymentAccountId: method === 'bank' ? accountId : null,
+      }),
     onSuccess: async (result) => {
       await queryClient.invalidateQueries({ queryKey: customerQueries.all })
       await queryClient.invalidateQueries({ queryKey: shiftQueries.all })
@@ -109,6 +118,9 @@ export function CustomerPaymentDrawer({ open, onClose, customer }: CustomerPayme
       [t('customerPayment.receiptFrom'), customer.name],
       [t('customerPayment.receiptAmount'), `${formatMoney(done.amount)} ₪`],
       [t('customerPayment.receiptMethod'), t(`customerPayment.methods.${method}`)],
+      ...(account
+        ? [[t('paymentAccounts.receivedOn'), accountLabel(account)] as [string, string]]
+        : []),
       [t('customerPayment.receiptBalance'), `${formatMoney(done.balance)} ₪`],
     ]
     return (
@@ -230,6 +242,13 @@ export function CustomerPaymentDrawer({ open, onClose, customer }: CustomerPayme
               label: t(`customerPayment.methods.${item}`),
             }))}
           />
+          {method === 'bank' && (
+            <AccountPicker
+              label={t('paymentAccounts.receivedOn')}
+              value={accountId}
+              onChange={setAccountId}
+            />
+          )}
         </div>
 
         <label className="flex items-center gap-2 text-body">

@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Receipt, type Invoice } from '@/entities/invoice'
+import { paymentAccountQueries } from '@/entities/payment-account'
 import { pharmacyQueries } from '@/entities/pharmacy'
 import { formatMoney } from '@/shared/lib/money'
 import { whatsappLink } from '@/shared/lib/validation'
@@ -17,6 +18,7 @@ export function ReceiptDialog({ invoice, onClose }: ReceiptDialogProps) {
   const { t } = useTranslation()
   const { data: profile } = useQuery(pharmacyQueries.profile())
   const { data: settings } = useQuery(pharmacyQueries.settings())
+  const { data: accounts = [] } = useQuery(paymentAccountQueries.options())
   if (!invoice) return null
   const pharmacy = {
     name: profile?.name ?? '',
@@ -61,6 +63,7 @@ export function ReceiptDialog({ invoice, onClose }: ReceiptDialogProps) {
           invoice={invoice}
           pharmacy={pharmacy}
           returnDays={settings?.sale.returnDays ?? 14}
+          transferAccounts={accounts.filter((account) => account.onReceipt)}
         />
       </div>
     </Dialog>

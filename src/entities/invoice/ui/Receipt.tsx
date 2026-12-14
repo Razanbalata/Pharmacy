@@ -7,10 +7,12 @@ interface ReceiptProps {
   invoice: Invoice
   pharmacy: { name: string; address: string; phone: string; licenseNumber: string }
   returnDays: number
+  /** The pharmacy's accounts it prints so customers know where to transfer. */
+  transferAccounts?: { id: number; name: string; number: string; holder: string }[]
 }
 
 /** The printed receipt, 80 mm wide like the till printer. Black on white whatever the theme. */
-export function Receipt({ invoice, pharmacy, returnDays }: ReceiptProps) {
+export function Receipt({ invoice, pharmacy, returnDays, transferAccounts = [] }: ReceiptProps) {
   const { t } = useTranslation()
   const date = new Intl.DateTimeFormat('en-GB', {
     day: '2-digit',
@@ -97,7 +99,10 @@ export function Receipt({ invoice, pharmacy, returnDays }: ReceiptProps) {
         )}
         {invoice.payment.bank > 0 && (
           <p className={row}>
-            <span>{t('receipt.bank')}</span>
+            <span>
+              {t('receipt.bank')}
+              {invoice.payment.account && <bdi> · {invoice.payment.account.name}</bdi>}
+            </span>
             <span>{formatMoney(invoice.payment.bank)}</span>
           </p>
         )}
@@ -127,6 +132,20 @@ export function Receipt({ invoice, pharmacy, returnDays }: ReceiptProps) {
         code={invoice.number.replace(/\D/g, '').padStart(13, '0')}
         className="mx-auto w-48"
       />
+      {transferAccounts.length > 0 && (
+        <div className="border-t border-dashed border-black pt-1.5">
+          <p className="font-bold">{t('paymentAccounts.receiptTitle')}</p>
+          {transferAccounts.map((account) => (
+            <p key={account.id} className={row}>
+              <span>
+                {account.name}
+                {account.holder && ` · ${account.holder}`}
+              </span>
+              <bdi dir="ltr">{account.number}</bdi>
+            </p>
+          ))}
+        </div>
+      )}
       <p className="text-center text-[11px]">{t('receipt.returnPolicy', { days: returnDays })}</p>
     </div>
   )

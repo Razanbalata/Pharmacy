@@ -53,6 +53,8 @@ export type CustomerPaymentMethod = (typeof CUSTOMER_PAYMENT_METHODS)[number]
 export interface CustomerPaymentInput {
   amount: number
   method: CustomerPaymentMethod
+  /** The pharmacy account a transfer went to. */
+  paymentAccountId?: number | null
 }
 
 export interface CustomerPaymentResult {

@@ -5,7 +5,6 @@ export interface PharmacySettings {
   sale: {
     paymentMethods: { cash: boolean; bankApp: boolean; credit: boolean }
     /** e.g. "بنك فلسطين، جوال باي" */
-    bankAppNames: string
     defaultDebtLimit: number
     returnDays: number
     shiftsEnabled: boolean

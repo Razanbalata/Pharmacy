@@ -22,7 +22,6 @@ export const settingsSchema = z.object({
   }),
   sale: z.object({
     paymentMethods: z.object({ cash: z.boolean(), bankApp: z.boolean(), credit: z.boolean() }),
-    bankAppNames: z.string().trim(),
     defaultDebtLimit: whole(0, 100_000),
     returnDays: whole(0, 365),
     shiftsEnabled: z.boolean(),

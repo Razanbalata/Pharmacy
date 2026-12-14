@@ -1,0 +1,35 @@
+/** The pharmacy's wallets and bank accounts that transfers go through. */
+export const paymentAccountsEn = {
+  paymentAccounts: {
+    intro:
+      'The accounts that receive transfers and pay suppliers, such as Jawwal Pay, PalPay or a bank. You pick one on every transfer.',
+    empty: 'No accounts yet.',
+    add: 'Add account',
+    edit: 'Edit',
+    off: 'Off',
+    onReceipt: 'On receipt',
+    none: 'No transfer accounts yet. The manager adds them in Settings.',
+    receivedOn: 'Received on',
+    paidFrom: 'Paid from',
+    refundFrom: 'Refunded from',
+    receiptTitle: 'To pay by transfer',
+    kinds: { wallet: 'E-wallet', bank: 'Bank account' },
+    form: {
+      newTitle: 'New transfer account',
+      editTitle: 'Edit {{name}}',
+      kind: 'Type',
+      name: 'Account name',
+      namePlaceholder: 'Jawwal Pay, PalPay, Bank of Palestine…',
+      holder: 'In whose name',
+      number: 'Account number',
+      numberHint: 'The phone number for a wallet, or the bank account number',
+      note: 'Note',
+      onReceipt: 'Print it on the customer receipt',
+      onReceiptHint: 'So customers know where to transfer',
+      active: 'In use',
+      save: 'Save account',
+      saved: '{{name}} saved',
+      taken: 'An account with this name and number exists',
+    },
+  },
+}

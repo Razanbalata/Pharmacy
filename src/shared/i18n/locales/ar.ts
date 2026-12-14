@@ -10,6 +10,7 @@ import { tenantsAr } from './tenants.ar'
 import { landingAr } from './landing.ar'
 import { legalAr } from './legal.ar'
 import { payersAr } from './payers.ar'
+import { paymentAccountsAr } from './payment-accounts.ar'
 import { refillsAr } from './refills.ar'
 /** Arabic is the source of truth: every key starts here, English must match its shape. */
 export const ar = {
@@ -512,6 +513,7 @@ export const ar = {
     sections: {
       pharmacy: 'الصيدلية',
       sale: 'البيع والدفع',
+      accounts: 'حسابات التحويل',
       stock: 'المخزون والتنبيهات',
       print: 'الطباعة',
       plan: 'الاشتراك',
@@ -530,7 +532,6 @@ export const ar = {
     paymentMethods: 'طرق الدفع المفعلة',
     cash: 'نقدي',
     bankApp: 'تطبيق بنكي',
-    bankAppNames: 'أسماء التطبيقات',
     credit: 'آجل (دين على الزبون)',
     debtLimit: 'حد الدين الافتراضي لزبون جديد',
     debtLimitHint: 'بتقدري تغيريه لكل زبون',
@@ -645,6 +646,7 @@ export const ar = {
   ...landingAr,
   ...legalAr,
   ...payersAr,
+  ...paymentAccountsAr,
   ...refillsAr,
   forbidden: {
     title: 'هالصفحة مش ضمن صلاحياتك',

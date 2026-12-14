@@ -21,6 +21,8 @@ export interface ReturnInput {
   refund: RefundMethod
   /** The pharmacist or manager who approved it; a cashier cannot return alone. */
   approverId: number
+  /** The pharmacy account a bank refund went out from. */
+  paymentAccountId?: number | null
 }
 
 export interface SaleReturn {

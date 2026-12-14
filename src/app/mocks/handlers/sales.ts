@@ -406,6 +406,11 @@ export const salesHandlers = [
           ? { foreign: { currency, amount: input.payment.foreign ?? 0, rate } }
           : {}),
         change: roundMoney(Math.max(0, received - cash)),
+        account: (() => {
+          const found =
+            bank > 0 ? db.paymentAccounts.find((item) => item.id === input.payment.accountId) : null
+          return found ? { id: found.id, name: found.name, number: found.number } : null
+        })(),
       },
       status: 'completed',
       log: [{ at, text: `أنشأها ${user.name}` }],

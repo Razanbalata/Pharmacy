@@ -1,4 +1,5 @@
 import type { Payer, PayerStatementLine } from '@/entities/dispensing/payer'
+import type { PaymentAccount } from '@/entities/payment-account'
 import type { AssistantMessage } from '@/pages/assistant'
 import type { ActivityEntry } from '@/entities/activity'
 import type { JoinRequest } from '@/entities/platform/join-request'
@@ -264,7 +265,6 @@ function initial() {
   const settings: PharmacySettings = {
     sale: {
       paymentMethods: { cash: true, bankApp: true, credit: true },
-      bankAppNames: 'بنك فلسطين، جوال باي',
       defaultDebtLimit: 300,
       returnDays: 14,
       shiftsEnabled: true,
@@ -340,6 +340,19 @@ function initial() {
     pharmacyStatus: 'active' as 'active' | 'lapsed' | 'suspended',
     /** The day the plan runs to, when a test moves it; the fixture's otherwise. */
     planEndsAt: null as string | null,
+    /** The pharmacy's wallets and bank accounts; one wallet to start with. */
+    paymentAccounts: [
+      {
+        id: 1,
+        kind: 'wallet',
+        name: 'جوال باي',
+        holder: 'صيدلية الشفاء',
+        number: '0599100200',
+        note: '',
+        onReceipt: true,
+        active: true,
+      },
+    ] as PaymentAccount[],
     /** Insurers and other payers; none until the manager adds one. */
     payers: [] as Omit<Payer, 'balance' | 'claims'>[],
     payerEntries: [] as (PayerStatementLine & { payerId: number; at: string })[],

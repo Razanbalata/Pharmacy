@@ -30,6 +30,8 @@ export interface InvoicePayment {
   change: number
   /** Paid in dollars or dinars: how much, and the rate it was taken at. */
   foreign?: ForeignCash | null
+  /** The pharmacy account the transfer went to. */
+  account?: { id: number; name: string; number: string } | null
 }
 
 export type ForeignCurrency = 'USD' | 'JOD'
@@ -138,6 +140,8 @@ export interface SaleInput {
     foreign?: number
     /** Only for a sale made offline: the rate the till had then. */
     rate?: number
+    /** The pharmacy account the transferred part went to. */
+    accountId?: number | null
   }
   payerId?: number | null
   /** The patient's member or card number with the payer. */

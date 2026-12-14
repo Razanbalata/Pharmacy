@@ -11,6 +11,7 @@ import {
   type SalePaymentMethod,
 } from '@/entities/invoice'
 import { payerQueries } from '@/entities/dispensing/payer'
+import { AccountPicker } from '@/entities/payment-account'
 import { pharmacyQueries } from '@/entities/pharmacy'
 import { uploadPrescriptionImage } from '@/entities/dispensing/prescription'
 import { productQueries, takeFromTill } from '@/entities/product'
@@ -77,6 +78,7 @@ export function PaymentDialog({ open, onClose, onPaid }: PaymentDialogProps) {
   const rate = currency === 'USD' ? rates?.usd : currency === 'JOD' ? rates?.jod : null
   const [mixedCash, setMixedCash] = useState('')
   const [mixedBank, setMixedBank] = useState('')
+  const [accountId, setAccountId] = useState<number | null>(null)
   const [approved, setApproved] = useState(false)
   const [print, setPrint] = useState<boolean | null>(null)
   const [send, setSend] = useState(false)
@@ -112,7 +114,11 @@ export function PaymentDialog({ open, onClose, onPaid }: PaymentDialogProps) {
     if (method === 'credit') return { cash: 0, bank: 0, credit: total, received: 0 }
     return { cash: cashPart, bank: bankPart, credit: Math.max(0, creditPart), received: cashPart }
   })()
-  const payment = payerPart > 0 ? { ...patientPayment, payer: payerPart } : patientPayment
+  const withAccount =
+    patientPayment.bank > 0 && accountId !== null
+      ? { ...patientPayment, accountId }
+      : patientPayment
+  const payment = payerPart > 0 ? { ...withAccount, payer: payerPart } : withAccount
 
   function choosePayer(id: number | null) {
     setPayerId(id)
@@ -493,6 +499,13 @@ export function PaymentDialog({ open, onClose, onPaid }: PaymentDialogProps) {
         )}
 
         {method === 'bank' && <p className="text-small text-ink-muted">{t('payment.bankHint')}</p>}
+        {(method === 'bank' || (method === 'mixed' && bankPart > 0)) && (
+          <AccountPicker
+            label={t('paymentAccounts.receivedOn')}
+            value={accountId}
+            onChange={setAccountId}
+          />
+        )}
 
         {method === 'mixed' && (
           <div className="flex flex-col gap-3">

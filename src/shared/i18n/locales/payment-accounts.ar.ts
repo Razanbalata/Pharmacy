@@ -1,0 +1,35 @@
+/** The pharmacy's wallets and bank accounts that transfers go through. */
+export const paymentAccountsAr = {
+  paymentAccounts: {
+    intro:
+      'الحسابات اللي بتستقبل عليها التحويلات وبتحوّل منها للموردين، زي جوال باي وبال باي والبنك. بتختارها وقت أي دفعة بالتحويل.',
+    empty: 'لسا ما أضفت ولا حساب.',
+    add: 'أضف حساب',
+    edit: 'تعديل',
+    off: 'موقوف',
+    onReceipt: 'على الفاتورة',
+    none: 'ما في حسابات تحويل مضافة. المدير بيضيفها من الإعدادات.',
+    receivedOn: 'وصل التحويل على',
+    paidFrom: 'حوّلنا من حساب',
+    refundFrom: 'رجّعنا المبلغ من حساب',
+    receiptTitle: 'للدفع بالتحويل',
+    kinds: { wallet: 'محفظة إلكترونية', bank: 'حساب بنكي' },
+    form: {
+      newTitle: 'حساب تحويل جديد',
+      editTitle: 'تعديل {{name}}',
+      kind: 'النوع',
+      name: 'اسم الحساب',
+      namePlaceholder: 'جوال باي، بال باي، بنك فلسطين…',
+      holder: 'باسم مين',
+      number: 'رقم الحساب',
+      numberHint: 'رقم الجوال للمحفظة، أو رقم الحساب للبنك',
+      note: 'ملاحظة',
+      onReceipt: 'اطبعه على فاتورة الزبون',
+      onReceiptHint: 'عشان الزبون يعرف وين يحوّل',
+      active: 'شغّال',
+      save: 'احفظ الحساب',
+      saved: 'انحفظ {{name}}',
+      taken: 'في حساب بنفس الاسم والرقم',
+    },
+  },
+}

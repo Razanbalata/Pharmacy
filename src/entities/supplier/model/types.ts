@@ -81,6 +81,8 @@ export interface SupplierPaymentInput {
   /** The purchase order this pays, or null for the account in general. */
   orderId: number | null
   note: string
+  /** The pharmacy account a bank transfer went out from. */
+  paymentAccountId?: number | null
 }
 
 export interface OpenInvoice {

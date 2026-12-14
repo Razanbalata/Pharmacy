@@ -11,6 +11,7 @@ import { tenantsEn } from './tenants.en'
 import { landingEn } from './landing.en'
 import { legalEn } from './legal.en'
 import { payersEn } from './payers.en'
+import { paymentAccountsEn } from './payment-accounts.en'
 import { refillsEn } from './refills.en'
 
 /** Typed against Arabic: a missing or extra key fails the type check. */
@@ -529,6 +530,7 @@ export const en: Messages = {
     sections: {
       pharmacy: 'Pharmacy',
       sale: 'Sales & payment',
+      accounts: 'Transfer accounts',
       stock: 'Stock & alerts',
       print: 'Printing',
       plan: 'Subscription',
@@ -547,7 +549,6 @@ export const en: Messages = {
     paymentMethods: 'Payment methods',
     cash: 'Cash',
     bankApp: 'Bank app',
-    bankAppNames: 'App names',
     credit: 'Credit (customer debt)',
     debtLimit: 'Default debt limit for new customers',
     debtLimitHint: 'Can be changed per customer',
@@ -665,6 +666,7 @@ export const en: Messages = {
   ...landingEn,
   ...legalEn,
   ...payersEn,
+  ...paymentAccountsEn,
   ...refillsEn,
   forbidden: {
     title: 'This page is not part of your role',

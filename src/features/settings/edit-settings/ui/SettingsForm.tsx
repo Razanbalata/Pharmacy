@@ -98,13 +98,22 @@ interface SettingsFormProps {
   header?: ReactNode
   /** Section links, shown beside the sections on wide screens. */
   nav?: ReactNode
+  /** A section saved on its own (the transfer accounts), placed right after the sale settings. */
+  afterSale?: ReactNode
 }
 
 /**
  * Pharmacy details and every setting in one form, with one save button.
  * "Unsaved changes" shows as soon as anything differs from what is saved.
  */
-export function SettingsForm({ profile, settings, children, header, nav }: SettingsFormProps) {
+export function SettingsForm({
+  profile,
+  settings,
+  children,
+  header,
+  nav,
+  afterSale,
+}: SettingsFormProps) {
   const { t } = useTranslation()
   const errorText = useErrorText()
   const queryClient = useQueryClient()
@@ -228,11 +237,6 @@ export function SettingsForm({ profile, settings, children, header, nav }: Setti
                   <Switch {...register('sale.paymentMethods.bankApp')} />
                   {t('settings.bankApp')}
                 </label>
-                <Input
-                  aria-label={t('settings.bankAppNames')}
-                  {...register('sale.bankAppNames')}
-                  className="h-9 text-small"
-                />
                 <label className="flex items-center gap-2.5">
                   <Switch {...register('sale.paymentMethods.credit')} />
                   {t('settings.credit')}
@@ -317,6 +321,8 @@ export function SettingsForm({ profile, settings, children, header, nav }: Setti
               </Link>
             </SettingRow>
           </SettingsSection>
+
+          {afterSale}
 
           <SettingsSection id="stock" title={t('settings.sections.stock')}>
             <SettingRow label={t('settings.expiryDays')} htmlFor="stock.expiryAlertDays">
