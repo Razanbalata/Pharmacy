@@ -42,4 +42,20 @@ describe('installing as an app', () => {
     expect(iconFiles).toContain('/icons/apple-touch-icon.png')
     expect(serviceWorker).toContain("'/manifest.webmanifest'")
   })
+
+  it('leaves the API, sign-in and uploads alone when Laravel shares the address', () => {
+    const skipped = /if \((\/.*\/)\.test\(url\.pathname\)\) return/.exec(serviceWorker)?.[1] ?? ''
+    const pattern = new RegExp(skipped.slice(1, -1))
+    for (const path of [
+      '/api/sales',
+      '/sanctum/csrf-cookie',
+      '/storage/pharmacy_logos/a.png',
+      '/up',
+    ]) {
+      expect(pattern.test(path)).toBe(true)
+    }
+    for (const path of ['/', '/sales/pos', '/assets/index.js', '/apiary']) {
+      expect(pattern.test(path)).toBe(false)
+    }
+  })
 })

@@ -1,7 +1,11 @@
 import { z } from 'zod'
 
-const envSchema = z.object({
-  VITE_API_URL: z.url().default('http://localhost:8000'),
+export const envSchema = z.object({
+  /** The Laravel address. Empty = the same address the app is opened from (one server for both). */
+  VITE_API_URL: z
+    .union([z.literal(''), z.url()])
+    .default('http://localhost:8000')
+    .transform((value) => value || window.location.origin),
   /** "true" answers API calls from the fake server in src/app/mocks (development only). */
   VITE_API_MOCKS: z
     .enum(['true', 'false'])

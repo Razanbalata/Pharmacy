@@ -3,7 +3,7 @@
  * Pages: the network first, the saved copy when it fails. Built files (/assets, hashed names): the saved
  * copy first, since a name never changes its content. Calls to the API are never touched here.
  */
-const CACHE = 'pharmasmart-app-v2'
+const CACHE = 'pharmasmart-app-v3'
 const SHELL = '/index.html'
 
 self.addEventListener('install', (event) => {
@@ -32,6 +32,8 @@ self.addEventListener('fetch', (event) => {
   const request = event.request
   const url = new URL(request.url)
   if (request.method !== 'GET' || url.origin !== self.location.origin) return
+  // When the app and Laravel share one address: the API, sign-in, uploads and downloads go straight through.
+  if (/^\/(api|sanctum|storage|up)(\/|$)/.test(url.pathname)) return
 
   if (request.mode === 'navigate') {
     event.respondWith(
