@@ -26,7 +26,10 @@ export function ProfitView({
   const steps = [
     {
       key: 'sales',
-      label: t('reports.profit.sales'),
+      label:
+        data.returns > 0
+          ? t('reports.profit.salesAfterReturns', { amount: formatMoney(data.returns) })
+          : t('reports.profit.sales'),
       value: data.sales,
       start: 0,
       bar: 'bg-brand',

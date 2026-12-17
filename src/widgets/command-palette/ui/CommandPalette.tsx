@@ -1,14 +1,19 @@
 /* Same ARIA combobox + listbox pattern as shared/ui/combobox: driven from the input with the keyboard. */
 /* oxlint-disable jsx-a11y/prefer-tag-over-role, jsx-a11y/click-events-have-key-events */
+import { useQuery } from '@tanstack/react-query'
 import { Search } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { useDeferredValue, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
+import { customerQueries } from '@/entities/customer'
+import { invoiceQueries } from '@/entities/invoice'
+import { productQueries } from '@/entities/product'
 import { canAccess, navigationFor, type Area, type Role } from '@/entities/session'
 import { i18n } from '@/shared/i18n'
-import { paths, type PathKey } from '@/shared/config'
+import { paths, to as pathTo, type PathKey } from '@/shared/config'
 import { matchesSearch } from '@/shared/lib/arabic-search'
 import { cn } from '@/shared/lib/cn'
+import { formatMoney } from '@/shared/lib/money'
 import { usePaletteStore } from '../model/store'
 
 interface Entry {
@@ -17,12 +22,15 @@ interface Entry {
   /** The label in both languages, so English search works in the Arabic interface and back. */
   searchText: string
   to: string
-  group: 'pages' | 'commands'
+  group: Group
 }
 
+const GROUPS = ['pages', 'commands', 'products', 'customers', 'invoices'] as const
+type Group = (typeof GROUPS)[number]
+
 const COMMANDS: { id: 'newProduct' | 'newPurchase' | 'newCustomer'; to: string; area: Area }[] = [
-  { id: 'newProduct', to: `${paths.products}?new=1`, area: 'products' },
-  { id: 'newPurchase', to: `${paths.purchases}?new=1`, area: 'purchases' },
+  { id: 'newProduct', to: paths.productNew, area: 'products' },
+  { id: 'newPurchase', to: paths.purchaseNew, area: 'purchases' },
   { id: 'newCustomer', to: `${paths.customers}?new=1`, area: 'customers' },
 ]
 
@@ -60,8 +68,8 @@ function buildEntries(role: Role, t: (key: string) => string): Entry[] {
 }
 
 /**
- * Search everything, from anywhere. For now it finds screens and commands; products,
- * customers and invoices join it as their modules are built.
+ * Search everything, from anywhere: screens and commands at once, and from two letters on
+ * the products, customers and this month's invoices the role may see.
  */
 export function CommandPalette({ role }: { role: Role }) {
   const { t } = useTranslation()
@@ -73,10 +81,72 @@ export function CommandPalette({ role }: { role: Role }) {
   const [active, setActive] = useState(0)
 
   const entries = useMemo(() => buildEntries(role, (key) => t(key as never)), [role, t])
+  const term = useDeferredValue(query.trim())
+  const live = open && term.length >= 2
+  const products = useQuery({
+    ...productQueries.list({
+      tab: 'all',
+      categoryId: null,
+      ingredientId: null,
+      supplierId: null,
+      sort: 'name',
+      search: term,
+      page: 1,
+      perPage: 5,
+    }),
+    enabled: live && canAccess(role, 'products'),
+  })
+  const customers = useQuery({
+    ...customerQueries.options(term),
+    enabled: live && canAccess(role, 'customers'),
+  })
+  const invoices = useQuery({
+    ...invoiceQueries.list({
+      period: 'month',
+      cashierId: null,
+      method: null,
+      status: null,
+      search: term,
+      page: 1,
+    }),
+    enabled: live && canAccess(role, 'invoices'),
+  })
+  const records = useMemo<Entry[]>(() => {
+    if (!live) return []
+    return [
+      ...(products.data?.data ?? []).slice(0, 5).map((product) => ({
+        id: `product-${product.id}`,
+        label: product.name,
+        searchText: product.name,
+        to: pathTo(paths.productDetail, { id: product.id }),
+        group: 'products' as const,
+      })),
+      ...(customers.data ?? []).slice(0, 5).map((customer) => ({
+        id: `customer-${customer.id}`,
+        label: customer.phone ? `${customer.name} · ${customer.phone}` : customer.name,
+        searchText: customer.name,
+        to: pathTo(paths.customerDetail, { id: customer.id }),
+        group: 'customers' as const,
+      })),
+      ...(invoices.data?.data ?? []).slice(0, 5).map((invoice) => ({
+        id: `invoice-${invoice.id}`,
+        label: [invoice.number, invoice.customer, formatMoney(invoice.total)]
+          .filter(Boolean)
+          .join(' · '),
+        searchText: invoice.number,
+        to: pathTo(paths.invoiceDetail, { id: invoice.id }),
+        group: 'invoices' as const,
+      })),
+    ]
+  }, [live, products.data, customers.data, invoices.data])
   const results = useMemo(
-    () =>
-      query.trim() ? entries.filter((entry) => matchesSearch(entry.searchText, query)) : entries,
-    [entries, query],
+    () => [
+      ...(query.trim()
+        ? entries.filter((entry) => matchesSearch(entry.searchText, query))
+        : entries),
+      ...records,
+    ],
+    [entries, query, records],
   )
 
   useEffect(() => {
@@ -111,9 +181,10 @@ export function CommandPalette({ role }: { role: Role }) {
     }
   }
 
-  const groups = (['pages', 'commands'] as const)
-    .map((group) => ({ group, items: results.filter((entry) => entry.group === group) }))
-    .filter((group) => group.items.length > 0)
+  const groups = GROUPS.map((group) => ({
+    group,
+    items: results.filter((entry) => entry.group === group),
+  })).filter((group) => group.items.length > 0)
 
   return (
     <dialog

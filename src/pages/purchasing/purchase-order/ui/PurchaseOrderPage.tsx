@@ -146,6 +146,10 @@ export function PurchaseOrderPage() {
 
   const current = order.data
   const supplierParam = Number(search.get('supplier'))
+  const productIds = (search.get('ids') ?? '')
+    .split(',')
+    .map(Number)
+    .filter((value) => Number.isInteger(value) && value > 0)
 
   return (
     <div className="flex flex-col gap-5">
@@ -180,6 +184,7 @@ export function PurchaseOrderPage() {
           initialSupplierId={
             Number.isInteger(supplierParam) && supplierParam > 0 ? supplierParam : null
           }
+          initialProductIds={current ? [] : productIds}
           onCreated={(created) =>
             void navigate(to(paths.purchaseDetail, { id: created.id }), { replace: true })
           }

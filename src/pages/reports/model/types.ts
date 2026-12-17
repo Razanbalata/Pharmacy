@@ -28,7 +28,10 @@ export interface SalesReport extends ReportRange {
 }
 
 export interface ProfitReport extends ReportRange {
+  /** After returns: what came back of these invoices is already taken off. */
   sales: number
+  /** The value returned of the period's invoices. */
+  returns: number
   cost: number
   gross: number
   expenses: number

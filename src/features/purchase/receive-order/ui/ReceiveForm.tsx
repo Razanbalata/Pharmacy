@@ -10,6 +10,7 @@ import {
   type ReceiveResult,
 } from '@/entities/purchase-order'
 import { supplierQueries, type PaymentMethod } from '@/entities/supplier'
+import { ApiError } from '@/shared/api'
 import { cn } from '@/shared/lib/cn'
 import { daysUntil, monthsUntil } from '@/shared/lib/date'
 import { formatMoney, roundMoney } from '@/shared/lib/money'
@@ -128,7 +129,14 @@ export function ReceiveForm({ order, onDone }: ReceiveFormProps) {
       toast.success(t('purchases.receive.done', { number: order.number }))
       onDone(result)
     },
-    onError: () => toast.error(t('validation.serverError')),
+    onError: (failure) => {
+      const fields = failure instanceof ApiError ? failure.fieldErrors : {}
+      if (fields['payment.fromDrawer']?.[0] === 'noShift') {
+        toast.error(t('purchases.receive.noShift'))
+      } else {
+        toast.error(t('validation.serverError'))
+      }
+    },
   })
 
   function confirm() {

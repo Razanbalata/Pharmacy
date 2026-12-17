@@ -539,6 +539,10 @@ export const purchaseHandlers = [
     }
     const value = roundMoney(arriving.reduce((sum, line) => sum + line.received * line.cost, 0))
     if (input.payment.amount > value + 0.001) return invalid('payment.amount', 'tooMuch')
+    const drawerOpen = db.shifts.some((shift) => shift.status === 'open')
+    if (input.payment.amount > 0 && input.payment.fromDrawer && !drawerOpen) {
+      return invalid('payment.fromDrawer', 'noShift')
+    }
 
     for (const line of arriving) {
       const ordered = order.lines.find((item) => item.productId === line.productId)

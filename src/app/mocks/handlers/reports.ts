@@ -242,6 +242,7 @@ export function profitReport(period: ReportPeriod): ProfitReport {
   return {
     ...range,
     sales: now.found.total,
+    returns: 0,
     cost: now.found.cost,
     gross: now.gross,
     expenses: now.expenses,

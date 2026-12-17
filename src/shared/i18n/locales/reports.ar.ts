@@ -54,6 +54,7 @@ export const reportsAr = {
     profit: {
       bridge: 'من المبيعات لصافي الربح',
       sales: 'المبيعات',
+      salesAfterReturns: 'المبيعات بعد خصم مرتجعات {{amount}}',
       cost: '− تكلفة البضاعة',
       gross: 'الربح الإجمالي · {{margin}}%',
       expenses: '− المصاريف',

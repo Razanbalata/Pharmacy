@@ -1,7 +1,10 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
+import { HttpResponse, http } from 'msw'
+import { env } from '@/shared/config'
 import { renderApp } from '@test/render'
+import { server } from '@test/setup'
 
 function inDays(days: number): string {
   return new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10)
@@ -94,5 +97,29 @@ describe('PurchaseReceivePage', () => {
   it('says so when the order is not awaiting delivery', async () => {
     await renderApp('/purchases/12/receive')
     expect(await screen.findByText('هالطلب مش بانتظار استلام.')).toBeInTheDocument()
+  })
+  it('says plainly when the drawer cannot pay because no shift is open', async () => {
+    server.use(
+      http.post(new URL('/api/purchases/14/receive', env.VITE_API_URL).href, () =>
+        HttpResponse.json(
+          { message: 'The given data was invalid.', errors: { 'payment.fromDrawer': ['noShift'] } },
+          { status: 422 },
+        ),
+      ),
+    )
+    await renderApp('/purchases/14/receive')
+    await screen.findByRole('heading', { name: 'استلام PO-0014' })
+    for (const [index, name] of PO14.entries()) {
+      await userEvent.type(screen.getByLabelText(`${name}: رقم الدفعة`), `B-${index}`)
+      await userEvent.type(screen.getByLabelText(`${name}: تاريخ الانتهاء`), inDays(600))
+    }
+    await userEvent.clear(screen.getByLabelText('المدفوع هلأ'))
+    await userEvent.type(screen.getByLabelText('المدفوع هلأ'), '100')
+    await userEvent.click(
+      screen.getByRole('button', { name: 'تأكيد الاستلام وإضافة الدفعات للمخزون' }),
+    )
+    expect(
+      await screen.findByText(/ما في وردية مفتوحة، فما بينفع الدفع من الدرج/),
+    ).toBeInTheDocument()
   })
 })

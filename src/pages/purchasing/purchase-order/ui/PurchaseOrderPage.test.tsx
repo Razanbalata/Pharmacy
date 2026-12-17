@@ -23,6 +23,14 @@ describe('PurchaseOrderPage', () => {
     expect(router.state.location.pathname).toBe('/purchases/16')
   })
 
+  it('starts with the products ticked in the catalog and their usual supplier', async () => {
+    await renderApp('/purchases/new?ids=17,15,9999')
+    expect(await screen.findByLabelText('كمية Zyrtec 10mg 20 Tablets')).toBeInTheDocument()
+    expect(screen.getByLabelText('كمية Curam 1g 14 Tablets')).toBeInTheDocument()
+    expect(within(screen.getByRole('table', { name: 'الصنف' })).getAllByRole('row')).toHaveLength(3)
+    expect(await screen.findByText(/^مستحق إله:/)).toBeInTheDocument()
+  })
+
   it('adds the first search result with Enter', async () => {
     await renderApp('/purchases/new?supplier=1')
     await screen.findByText('مستحق إله: 650.00 ₪')

@@ -128,7 +128,10 @@ export const ar = {
   },
   palette: {
     title: 'البحث الشامل',
-    placeholder: 'اكتبي اسم شاشة أو أمر…',
+    placeholder: 'دوّري على صنف، زبون، رقم فاتورة، أو شاشة…',
+    products: 'الأصناف',
+    customers: 'الزبائن',
+    invoices: 'فواتير هالشهر',
     pages: 'الشاشات',
     commands: 'أوامر',
     navigate: 'تنقل',

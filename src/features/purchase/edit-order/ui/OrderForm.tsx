@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { productQueries } from '@/entities/product'
+import { productQueries, type ProductDetail } from '@/entities/product'
 import {
   createOrder,
   markOrderSent,
@@ -34,6 +34,8 @@ interface OrderFormProps {
   /** The draft being finished; omitted for a new order. */
   order?: PurchaseOrder
   initialSupplierId?: number | null
+  /** Products to start a new order with (ticked in the catalog), each at its suggested quantity. */
+  initialProductIds?: number[]
   /** After saving a new order, so the page can move to its address. */
   onCreated: (order: PurchaseOrder) => void
   /** After "goods arrived": go to receiving. */
@@ -55,10 +57,26 @@ function fromOrder(order: PurchaseOrder | undefined): Line[] {
   )
 }
 
+/** A product as a new order line: its last cost, and enough to reach twice its minimum. */
+function lineFrom(product: ProductDetail): Line {
+  const cost =
+    product.batches.at(-1)?.cost ?? product.averageCost ?? roundMoney(product.price * 0.7)
+  return {
+    productId: product.id,
+    name: product.name,
+    unit: product.unit,
+    stock: product.quantity,
+    minStock: product.minStock,
+    quantity: String(Math.max(1, product.minStock * 2 - product.quantity)),
+    cost: String(cost),
+  }
+}
+
 /** A draft order: supplier, products with quantity and cost, a note. Sent on WhatsApp. */
 export function OrderForm({
   order,
   initialSupplierId = null,
+  initialProductIds = [],
   onCreated,
   onReceive,
   extraActions,
@@ -114,21 +132,34 @@ export function OrderForm({
     setSearch('')
     if (lines.some((line) => line.productId === productId)) return
     const product = await queryClient.fetchQuery(productQueries.detail(productId))
-    const cost =
-      product.batches.at(-1)?.cost ?? product.averageCost ?? roundMoney(product.price * 0.7)
-    setLines((current) => [
-      ...current,
-      {
-        productId,
-        name: product.name,
-        unit: product.unit,
-        stock: product.quantity,
-        minStock: product.minStock,
-        quantity: String(Math.max(1, product.minStock * 2 - product.quantity)),
-        cost: String(cost),
-      },
-    ])
+    setLines((current) => [...current, lineFrom(product)])
   }
+
+  // A new order opened from the catalog starts with the ticked products, once, and the first
+  // product's usual supplier unless the address already named one.
+  const started = useRef(false)
+  useEffect(() => {
+    if (order || started.current || initialProductIds.length === 0) return
+    started.current = true
+    void (async () => {
+      const picked: Line[] = []
+      for (const productId of initialProductIds) {
+        const product = await queryClient
+          .fetchQuery(productQueries.detail(productId))
+          .catch(() => null)
+        if (!product) continue
+        if (picked.length === 0 && product.supplier) {
+          const supplierOf = product.supplier.id
+          setSupplierId((current) => current ?? supplierOf)
+        }
+        picked.push(lineFrom(product))
+      }
+      setLines((current) => [
+        ...current,
+        ...picked.filter((line) => !current.some((item) => item.productId === line.productId)),
+      ])
+    })()
+  }, [order, initialProductIds, queryClient])
 
   function input(): OrderInput | null {
     setProblem(null)

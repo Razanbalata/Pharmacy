@@ -244,6 +244,8 @@ export const purchasesEn: typeof purchasesAr = {
       },
       payAll: 'Pay all',
       payNone: 'Paid nothing',
+      noShift:
+        'No shift is open, so nothing can be paid from the drawer. Open a shift or choose another source.',
       drawerNote: 'Cash from the drawer is taken off the cash expected when the shift closes.',
       orderedValue: 'Ordered value',
       receivedValue: 'Received value',

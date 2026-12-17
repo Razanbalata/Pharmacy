@@ -2,7 +2,7 @@ import { Plus } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { useDeferredValue, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import {
   CUSTOMER_FILTERS,
   customerQueries,
@@ -58,7 +58,9 @@ export function CustomersPage() {
   const [filter, setFilter] = useState<CustomerFilter>('all')
   const [search, setSearch] = useState('')
   const deferred = useDeferredValue(search.trim())
-  const [open, setOpen] = useState<Open>(null)
+  const [params] = useSearchParams()
+  // ?new=1 (from the search palette) opens the add form at once.
+  const [open, setOpen] = useState<Open>(() => (params.get('new') === '1' ? { kind: 'add' } : null))
   const { data: user } = useCurrentUser()
   const { data, isPending } = useQuery(customerQueries.list(filter, deferred))
   const customers = data?.data ?? []

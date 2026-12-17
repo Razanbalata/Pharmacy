@@ -54,4 +54,31 @@ describe('CommandPalette', () => {
     expect(screen.queryByRole('option', { name: 'الموظفون' })).not.toBeInTheDocument()
     expect(screen.getByText('ما لقينا "الموظف"')).toBeInTheDocument()
   })
+  it('finds a product and a customer by name and opens them', async () => {
+    renderWithProviders(<Harness />)
+    act(() => usePaletteStore.setState({ open: true }))
+    const box = screen.getByRole('combobox')
+    await userEvent.type(box, 'zyrtec')
+    await userEvent.click(await screen.findByRole('option', { name: 'Zyrtec 10mg 20 Tablets' }))
+    expect(screen.getByRole('status')).toHaveTextContent('/products/17')
+
+    act(() => usePaletteStore.setState({ open: true }))
+    await userEvent.type(screen.getByRole('combobox'), 'محمود')
+    await userEvent.click(await screen.findByRole('option', { name: 'محمود عياد · 0597223344' }))
+    expect(screen.getByRole('status')).toHaveTextContent('/customers/2')
+  })
+
+  it("finds this month's invoices by number", async () => {
+    renderWithProviders(<Harness />)
+    act(() => usePaletteStore.setState({ open: true }))
+    await userEvent.type(screen.getByRole('combobox'), 'INV')
+    expect(await screen.findByRole('group', { name: 'فواتير هالشهر' })).toBeInTheDocument()
+  })
+
+  it('opens a new purchase order from its command', async () => {
+    renderWithProviders(<Harness />)
+    act(() => usePaletteStore.setState({ open: true }))
+    await userEvent.type(screen.getByRole('combobox'), 'طلب شراء جديد{Enter}')
+    expect(screen.getByRole('status')).toHaveTextContent('/purchases/new')
+  })
 })

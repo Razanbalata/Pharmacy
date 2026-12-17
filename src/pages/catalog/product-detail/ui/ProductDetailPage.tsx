@@ -106,7 +106,7 @@ function Header({ product, canManage }: { product: ProductDetail; canManage: boo
           )}
           {canManage && (
             <>
-              <Link to={`${paths.purchases}?ids=${product.id}`} className={action}>
+              <Link to={`${paths.purchaseNew}?ids=${product.id}`} className={action}>
                 {t('products.detail.addToPurchase')}
               </Link>
               <Link to={`${paths.stockDamage}?product=${product.id}`} className={action}>

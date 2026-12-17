@@ -55,6 +55,7 @@ export const reportsEn: typeof reportsAr = {
     profit: {
       bridge: 'From sales to net profit',
       sales: 'Sales',
+      salesAfterReturns: 'Sales after {{amount}} of returns',
       cost: '− Cost of goods',
       gross: 'Gross profit · {{margin}}%',
       expenses: '− Expenses',

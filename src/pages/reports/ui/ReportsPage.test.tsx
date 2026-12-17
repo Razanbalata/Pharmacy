@@ -1,7 +1,10 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
+import { HttpResponse, http } from 'msw'
+import { env } from '@/shared/config'
 import { renderApp } from '@test/render'
+import { server } from '@test/setup'
 
 const card = (name: string | RegExp) => screen.findByRole('region', { name })
 
@@ -87,5 +90,33 @@ describe('ReportsPage', () => {
     await renderApp('/reports?tab=profit')
     expect(await screen.findByRole('heading', { name: 'تقرير المبيعات' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'الأرباح' })).not.toBeInTheDocument()
+  })
+  it('says the sales are after returns when something came back', async () => {
+    const profit = {
+      period: 'today',
+      from: '2026-12-17',
+      to: '2026-12-17',
+      compareFrom: '2026-12-16',
+      compareTo: '2026-12-16',
+      sales: 18,
+      returns: 9,
+      cost: 12,
+      gross: 6,
+      expenses: 0,
+      damage: 0,
+      net: 6,
+      grossMargin: 33.3,
+      netMargin: 33.3,
+      previousNetMargin: null,
+      byCategory: [],
+      lowMargin: [],
+    }
+    server.use(
+      http.get(new URL('/api/reports/profit', env.VITE_API_URL).href, () =>
+        HttpResponse.json({ data: profit }),
+      ),
+    )
+    await renderApp('/reports?tab=profit')
+    expect(await screen.findByText(/^المبيعات بعد خصم مرتجعات 9\.00/)).toBeInTheDocument()
   })
 })

@@ -39,6 +39,11 @@ describe('CustomersPage', () => {
     expect(ahmad.queryByRole('button', { name: /تسديد/ })).not.toBeInTheDocument()
   })
 
+  it('opens the new customer form straight from the search palette', async () => {
+    await renderApp('/customers?new=1')
+    expect(await screen.findByRole('dialog', { name: 'زبون جديد' })).toBeInTheDocument()
+  })
+
   it('filters by late and over the limit, and finds by phone', async () => {
     await renderApp('/customers')
     await rows()

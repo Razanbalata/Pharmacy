@@ -34,7 +34,7 @@ export function SelectionBar({ ids, onClear, onBulkEdit }: SelectionBarProps) {
         {t('products.selection.printLabels')}
       </Link>
       <Link
-        to={`${paths.purchases}?${query}`}
+        to={`${paths.purchaseNew}?${query}`}
         className={buttonVariants({ variant: 'secondary', size: 'sm' })}
       >
         {t('products.selection.addToPurchase')}

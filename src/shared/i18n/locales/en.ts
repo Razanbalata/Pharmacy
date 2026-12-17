@@ -131,7 +131,10 @@ export const en: Messages = {
   },
   palette: {
     title: 'Search everything',
-    placeholder: 'Type a screen or a command…',
+    placeholder: 'Search a product, customer, invoice number or screen…',
+    products: 'Products',
+    customers: 'Customers',
+    invoices: "This month's invoices",
     pages: 'Screens',
     commands: 'Commands',
     navigate: 'move',
