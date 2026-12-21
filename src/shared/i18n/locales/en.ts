@@ -612,6 +612,17 @@ export const en: Messages = {
     downloadCta: 'Download',
     languageHint: 'Per user',
   },
+  plan: {
+    seePlans: 'See the plans',
+    assistantTitle: 'The smart assistant is on the Pro plan',
+    assistantBody:
+      'Your Basic plan has no smart assistant or daily digest. The Pro and yearly plans have both, and unlimited staff.',
+    staffFull:
+      'Your Basic plan allows {{limit}} active staff. Stop someone, or move to the Pro plan.',
+    staffLimitToast:
+      "You've reached your plan's staff limit. Stop a member, or move to the Pro plan.",
+    digestNotIncluded: 'The daily digest is on the Pro and yearly plans.',
+  },
   subscription: {
     current: 'Your plan: {{plan}} until {{date}}',
     howItWorks:

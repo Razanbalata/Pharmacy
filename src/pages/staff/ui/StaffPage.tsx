@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router'
+import { isPlatformOwner, staffLimitOf, useCurrentUser } from '@/entities/session'
 import { staffQueries, type StaffMember } from '@/entities/staff-member'
 import { StaffFormDrawer } from '@/features/staff/manage'
 import { ResetStaffPasswordButton } from '@/features/staff/reset-password'
@@ -38,6 +39,9 @@ export function StaffPage() {
   const [editing, setEditing] = useState<StaffMember | null>(null)
   const adding = params.get('new') === '1'
   const { data: staff = [], isPending } = useQuery(staffQueries.list())
+  const { data: user } = useCurrentUser()
+  const limit = user && !isPlatformOwner(user) ? staffLimitOf(user) : null
+  const full = limit !== null && staff.filter((m) => !m.isOwner && m.active).length >= limit
 
   const columns: Column<StaffMember>[] = [
     {
@@ -116,9 +120,19 @@ export function StaffPage() {
           >
             {t('staff.activityLog')}
           </Link>
-          <Button onClick={() => setParams({ new: '1' })}>{t('staff.add')}</Button>
+          <Button disabled={full} onClick={() => setParams({ new: '1' })}>
+            {t('staff.add')}
+          </Button>
         </div>
       </div>
+      {full && (
+        <p className="rounded-md border border-warning/40 bg-warning-soft px-4 py-3 text-small">
+          {t('plan.staffFull', { limit })}{' '}
+          <Link to={`${paths.settings}#plan`} className="font-medium text-brand underline">
+            {t('plan.seePlans')}
+          </Link>
+        </p>
+      )}
 
       <DataTable
         caption={t('staff.title')}

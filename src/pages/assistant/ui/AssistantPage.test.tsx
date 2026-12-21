@@ -2,11 +2,25 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { renderApp } from '@test/render'
+import { onPlan } from '@test/plan'
 
 const chat = () =>
   screen.getByRole('region', { name: /طلبيات هالأسبوع|ليش|أكتر|الأصناف|محادثة جديدة|قارن|مين/ })
 
 describe('AssistantPage', () => {
+  it('shows the way to a bigger plan instead of the chat on the basic plan', async () => {
+    onPlan('basic', { assistant: false, digest: false, staffLimit: 2 })
+    await renderApp('/assistant')
+    expect(
+      await screen.findByRole('heading', { name: 'المساعد الذكي بالباقة الاحترافية' }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'شوفي الباقات' })).toHaveAttribute(
+      'href',
+      '/settings#plan',
+    )
+    expect(screen.queryByRole('navigation', { name: 'المحادثات' })).not.toBeInTheDocument()
+  })
+
   it('opens the latest conversation, its answers worked out from the data', async () => {
     await renderApp('/assistant')
     const list = await screen.findByRole('navigation', { name: 'المحادثات' })

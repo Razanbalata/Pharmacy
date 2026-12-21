@@ -11,6 +11,8 @@ import { toast } from '@/shared/ui/toast'
 import { ask, assistantQueries, startConversation } from '../api/assistant-api'
 import type { AssistantMessage, Conversation } from '../model/types'
 import { AnalysisDrawer } from '@/widgets/smart-analysis'
+import { PlanUpgradeNotice } from '@/widgets/plan-status'
+import { isPlatformOwner, planIncludes, useCurrentUser } from '@/entities/session'
 import { Answer } from './Answer'
 
 const DAY_MS = 86_400_000
@@ -19,7 +21,21 @@ const DAY_MS = 86_400_000
  * Ask about the pharmacy in plain words. Conversations are kept on the side; the analysis
  * opens beside them (also from "?view=analysis", as the dashboard links it).
  */
+/** The assistant, or a note that the pharmacy's plan does not include it. */
 export function AssistantPage() {
+  const { t } = useTranslation()
+  const { data: user } = useCurrentUser()
+  if (user && !isPlatformOwner(user) && !planIncludes(user, 'assistant')) {
+    return (
+      <div className="py-10">
+        <PlanUpgradeNotice title={t('plan.assistantTitle')} body={t('plan.assistantBody')} />
+      </div>
+    )
+  }
+  return <AssistantScreen />
+}
+
+function AssistantScreen() {
   const { t, i18n } = useTranslation()
   const queryClient = useQueryClient()
   const [params, setParams] = useSearchParams()

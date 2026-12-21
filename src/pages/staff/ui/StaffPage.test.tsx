@@ -2,6 +2,7 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { renderApp } from '@test/render'
+import { onPlan } from '@test/plan'
 
 function row(name: string) {
   const cell = within(screen.getByRole('table')).getByText(name)
@@ -92,5 +93,12 @@ describe('StaffPage', () => {
     await renderApp('/staff')
     expect(await screen.findByText('هالصفحة مش ضمن صلاحياتك')).toBeInTheDocument()
     expect(screen.queryByRole('table')).not.toBeInTheDocument()
+  })
+  it('stops adding staff when the basic plan is full, and says how to make room', async () => {
+    onPlan('basic', { assistant: false, digest: false, staffLimit: 1 })
+    await renderApp('/staff')
+    await screen.findByRole('table')
+    expect(await screen.findByText(/باقتك الأساسية فيها 1 موظفين فعّالين/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '+ موظف' })).toBeDisabled()
   })
 })

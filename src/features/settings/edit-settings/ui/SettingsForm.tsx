@@ -12,6 +12,7 @@ import {
   type PharmacyProfile,
   type PharmacySettings,
 } from '@/entities/pharmacy'
+import { isPlatformOwner, planIncludes, useCurrentUser } from '@/entities/session'
 import { paths } from '@/shared/config'
 import { useErrorText } from '@/shared/lib/forms'
 import { Button } from '@/shared/ui/button'
@@ -117,6 +118,8 @@ export function SettingsForm({
   const { t } = useTranslation()
   const errorText = useErrorText()
   const queryClient = useQueryClient()
+  const { data: user } = useCurrentUser()
+  const digestIncluded = !user || isPlatformOwner(user) || planIncludes(user, 'digest')
   const form = useForm<SettingsFormInput, unknown, SettingsFormValues>({
     resolver: zodResolver(settingsSchema),
     values: toForm(profile, settings),
@@ -342,10 +345,14 @@ export function SettingsForm({
             </SettingRow>
             <SettingRow
               label={t('settings.digest')}
-              hint={t('settings.digestHint')}
+              hint={digestIncluded ? t('settings.digestHint') : t('plan.digestNotIncluded')}
               htmlFor="stock.dailyDigest"
             >
-              <Switch id="stock.dailyDigest" {...register('stock.dailyDigest')} />
+              <Switch
+                id="stock.dailyDigest"
+                disabled={!digestIncluded}
+                {...register('stock.dailyDigest')}
+              />
             </SettingRow>
           </SettingsSection>
 

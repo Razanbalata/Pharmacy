@@ -13,6 +13,7 @@ const pharmacy: CurrentUser['pharmacy'] = {
   status: 'active',
   graceDays: 3,
   uses: { prescriptions: false, payers: false },
+  features: { assistant: true, digest: true, staffLimit: null },
 }
 
 export const users = {

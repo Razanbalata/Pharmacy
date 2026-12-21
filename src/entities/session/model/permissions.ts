@@ -1,4 +1,4 @@
-import type { Role } from './types'
+import type { CurrentUser, Role } from './types'
 
 /**
  * What each role may open. One place for the rule, so the sidebar, the routes and the
@@ -66,4 +66,14 @@ export function canManageCatalog(role: Role): boolean {
 /** Approving count differences changes stock, so it is the manager's, or given to a pharmacist. */
 export function canApproveCounts(user: { role: Role; permissions: { approveCounts: boolean } }) {
   return user.role === 'manager' || (user.role === 'pharmacist' && user.permissions.approveCounts)
+}
+
+/** Whether the pharmacy's plan includes a feature. The server refuses it too; this hides it. */
+export function planIncludes(user: CurrentUser, feature: 'assistant' | 'digest'): boolean {
+  return user.pharmacy.features?.[feature] ?? true
+}
+
+/** How many active staff the plan allows besides the manager; null means no limit. */
+export function staffLimitOf(user: CurrentUser): number | null {
+  return user.pharmacy.features?.staffLimit ?? null
 }

@@ -10,6 +10,7 @@ import {
   updateStaff,
   type StaffMember,
 } from '@/entities/staff-member'
+import { ApiError } from '@/shared/api'
 import { cn } from '@/shared/lib/cn'
 import { applyServerErrors, useErrorText } from '@/shared/lib/forms'
 import { Button } from '@/shared/ui/button'
@@ -76,7 +77,13 @@ export function StaffFormDrawer({ open, onClose, member }: StaffFormDrawerProps)
       if (result)
         setCreated({ name: result.name, phone: result.phone, password: result.temporaryPassword })
     },
-    onError: (error) => applyServerErrors(error, setError, { taken: 'validation.phoneTaken' }),
+    onError: (error) => {
+      if (error instanceof ApiError && error.fieldErrors.plan?.[0] === 'staffLimit') {
+        toast.error(t('plan.staffLimitToast'))
+        return
+      }
+      applyServerErrors(error, setError, { taken: 'validation.phoneTaken' })
+    },
   })
 
   return (

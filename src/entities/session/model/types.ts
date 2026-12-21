@@ -20,6 +20,11 @@ export interface PharmacySummary {
   graceDays?: number
   /** Pages that only show in the menu once used. */
   uses?: { prescriptions: boolean; payers: boolean }
+  /**
+   * What the plan includes. The basic plan has no assistant or daily digest and a staff limit;
+   * staffLimit null means no limit. Missing means everything (older sessions).
+   */
+  features?: { assistant: boolean; digest: boolean; staffLimit: number | null }
 }
 
 /** Someone who works in a pharmacy. */
