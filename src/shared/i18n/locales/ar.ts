@@ -15,6 +15,14 @@ import { refillsAr } from './refills.ar'
 /** Arabic is the source of truth: every key starts here, English must match its shape. */
 export const ar = {
   app: { name: 'فارما سمارت' },
+  errorScreen: {
+    title: 'صار خطأ بهالشاشة',
+    body: 'وصلنا تنبيه فيه، وشغلك المحفوظ ما راح. حدّثي الصفحة، وإذا ضل الخطأ ارجعي للرئيسية وكمّلي من هناك.',
+    offlineTitle: 'ما قدرنا نفتح الشاشة',
+    offlineBody: 'شكله النت قطع. لما يرجع، حدّثي الصفحة. والبيع النقدي بيضل شغال من نقطة البيع.',
+    reload: 'حدّثي الصفحة',
+    home: 'الرئيسية',
+  },
   common: {
     optional: 'اختياري',
     loading: 'جاري التحميل…',

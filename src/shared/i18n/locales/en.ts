@@ -17,6 +17,15 @@ import { refillsEn } from './refills.en'
 /** Typed against Arabic: a missing or extra key fails the type check. */
 export const en: Messages = {
   app: { name: 'PharmaSmart' },
+  errorScreen: {
+    title: 'Something went wrong on this screen',
+    body: "We've been alerted, and your saved work is safe. Reload the page; if it happens again, go to the home page and carry on from there.",
+    offlineTitle: "This screen couldn't open",
+    offlineBody:
+      'The internet seems to be off. Reload once it is back. Cash sales keep working from the point of sale.',
+    reload: 'Reload the page',
+    home: 'Home',
+  },
   common: {
     optional: 'optional',
     loading: 'Loading…',

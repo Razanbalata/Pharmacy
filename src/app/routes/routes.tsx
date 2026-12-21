@@ -8,6 +8,7 @@ import { AppSkeleton } from './AppSkeleton'
 import { PlatformLayout } from './PlatformLayout'
 import { RequireAuth } from './RequireAuth'
 import { RootLayout } from './RootLayout'
+import { RouteError } from './RouteError'
 
 function page(path: string, load: () => Promise<{ Component: ComponentType }>): RouteObject {
   return { path, lazy: load }
@@ -38,10 +39,12 @@ function guarded(path: string, area: Area, load: () => Promise<ComponentType>): 
 export const routes: RouteObject[] = [
   {
     element: <RootLayout />,
+    errorElement: <RouteError />,
     hydrateFallbackElement: <AppSkeleton />,
     children: [
       {
         element: <AppLayout />,
+        errorElement: <RouteError />,
         children: [
           {
             index: true,
@@ -225,6 +228,7 @@ export const routes: RouteObject[] = [
       },
       {
         element: <PlatformLayout />,
+        errorElement: <RouteError />,
         children: [
           page(paths.platformRequests, async () => ({
             Component: (await import('@/pages/platform/requests')).PlatformRequestsPage,
