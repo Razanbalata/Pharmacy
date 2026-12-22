@@ -5,6 +5,7 @@ import { useAlertSummary } from '@/entities/alert'
 import { canAccess, type CurrentUser } from '@/entities/session'
 import { ChangeOwnPasswordButton, ChangeOwnPasswordDialog } from '@/features/auth/change-password'
 import { LogoutButton } from '@/features/auth/logout'
+import { HelpButton } from '@/features/help/show-help'
 import { LanguageToggle } from '@/features/switch-language'
 import { ThemeToggle } from '@/features/switch-theme'
 import { paths } from '@/shared/config'
@@ -136,6 +137,7 @@ export function Topbar({ user, onOpenMenu, onOpenSearch }: TopbarProps) {
         <div className="flex items-center">
           <LanguageToggle />
           <ThemeToggle />
+          <HelpButton />
           {showAlerts && <AlertsMenu unread={unread} />}
         </div>
         <span aria-hidden className="mx-1 hidden h-7 w-px bg-border sm:block" />

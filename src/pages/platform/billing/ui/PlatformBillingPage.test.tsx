@@ -23,6 +23,37 @@ describe('PlatformBillingPage', () => {
     expect(await screen.findByText('انحفظ سعر أساسية')).toBeInTheDocument()
   })
 
+  it('adds a walkthrough video link, and every pharmacy reads it', async () => {
+    await renderApp('/platform/billing')
+    await userEvent.click(await screen.findByRole('button', { name: 'حفظ الرابط' }))
+    expect(screen.getByText('اختاري الشرح أول')).toBeInTheDocument()
+
+    await userEvent.type(screen.getByRole('combobox', { name: 'الشرح' }), 'الدفع نقدي')
+    await userEvent.click(screen.getByRole('option', { name: '04.09 · الدفع نقدي' }))
+    await userEvent.type(screen.getByLabelText('رابط الفيديو'), 'http://plain.example')
+    await userEvent.click(screen.getByRole('button', { name: 'حفظ الرابط' }))
+    expect(screen.getByText('الرابط لازم يبدأ بـ https://')).toBeInTheDocument()
+
+    await userEvent.clear(screen.getByLabelText('رابط الفيديو'))
+    await userEvent.type(screen.getByLabelText('رابط الفيديو'), 'https://youtu.be/cash')
+    await userEvent.click(screen.getByRole('button', { name: 'حفظ الرابط' }))
+    expect(await screen.findByText('انحفظ الرابط')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'فتح فيديو الدفع نقدي' })).toHaveAttribute(
+      'href',
+      'https://youtu.be/cash',
+    )
+
+    localStorage.setItem('mockRole', 'cashier')
+    const videos = (await (await fetch(`${env.VITE_API_URL}/api/help/videos`)).json()) as {
+      data: Record<string, string>
+    }
+    expect(videos.data['04.09']).toBe('https://youtu.be/cash')
+
+    localStorage.setItem('mockRole', 'platform')
+    await userEvent.click(screen.getByRole('button', { name: 'حذف فيديو الدفع نقدي' }))
+    expect(await screen.findByText('0 من 110 شرح إلهم فيديو')).toBeInTheDocument()
+  })
+
   it('saves where pharmacies transfer, and the pharmacy then sees it', async () => {
     await renderApp('/platform/billing')
     const details = await screen.findByLabelText('وين الصيدليات بتحول')

@@ -3,6 +3,7 @@ import { catalogHandlers } from './catalog'
 import { customerHandlers } from './customers'
 import { dashboardHandlers } from './dashboard'
 import { errorHandlers } from './errors'
+import { helpHandlers } from './help'
 import { financeHandlers } from './finance'
 import { reportHandlers } from './reports'
 import { assistantHandlers } from './assistant'
@@ -26,6 +27,7 @@ import { activityHandlers, settingsHandlers, staffHandlers } from './staff'
 export const handlerGroups = {
   login: loginHandlers,
   errors: errorHandlers,
+  help: helpHandlers,
   password: passwordHandlers,
   join: joinRequestHandlers,
   pharmacy: pharmacyHandlers,

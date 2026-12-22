@@ -8,6 +8,7 @@ import {
   type SubscriptionPayment,
 } from '@/entities/platform/subscription'
 import { PaymentReview } from '@/features/platform/review-payment'
+import { HelpVideosForm } from '@/features/platform/set-help-videos'
 import { PlanPriceForm } from '@/features/platform/set-plan-price'
 import { TransferDetailsForm } from '@/features/platform/set-transfer-details'
 import { paths, to } from '@/shared/config'
@@ -158,6 +159,18 @@ export function PlatformBillingPage() {
           </div>
         </section>
       )}
+
+      <section aria-labelledby="billing-help-videos" className="flex flex-col gap-3">
+        <div>
+          <h2 id="billing-help-videos" className="font-display text-body-strong">
+            {t('helpVideos.title')}
+          </h2>
+          <p className="mt-0.5 text-small text-ink-muted">{t('helpVideos.subtitle')}</p>
+        </div>
+        <div className="max-w-3xl rounded-lg border border-border bg-surface-100 p-4 shadow-card">
+          <HelpVideosForm />
+        </div>
+      </section>
 
       <section aria-labelledby="billing-payments" className="flex flex-col gap-3">
         <div className="flex items-center gap-3">
