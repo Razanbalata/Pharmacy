@@ -5,7 +5,12 @@ import { paths } from '@/shared/config'
 import { cn } from '@/shared/lib/cn'
 import { NAV_ICONS } from '@/shared/ui/icon'
 
-const ITEMS = ['platformRequests', 'platformPharmacies', 'platformBilling'] as const
+const ITEMS = [
+  'platformRequests',
+  'platformPharmacies',
+  'platformBilling',
+  'platformBackups',
+] as const
 
 /** The platform owner's menu. Purple, so it is never mixed up with a pharmacy's screens. */
 export function PlatformNav({ footer }: { footer?: ReactNode }) {

@@ -242,6 +242,9 @@ export const routes: RouteObject[] = [
           page(paths.platformBilling, async () => ({
             Component: (await import('@/pages/platform/billing')).PlatformBillingPage,
           })),
+          page(paths.platformBackups, async () => ({
+            Component: (await import('@/pages/platform/backups')).PlatformBackupsPage,
+          })),
         ],
       },
       {

@@ -28,6 +28,8 @@ export interface PharmacySettings {
   }
   backup: {
     lastBackupAt: string | null
+    /** The platform's nightly copy of the whole system. */
+    lastAutoBackupAt?: string | null
   }
 }
 

@@ -1,7 +1,12 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
-import { addConfirmedPayment, setPlanPrices, setTransferDetails } from '@test/mock-db'
+import {
+  addConfirmedPayment,
+  setLastAutoBackup,
+  setPlanPrices,
+  setTransferDetails,
+} from '@test/mock-db'
 import { renderApp } from '@test/render'
 
 describe('SettingsPage', () => {
@@ -150,5 +155,18 @@ describe('SettingsPage logo', () => {
       'href',
       '/finance/payers',
     )
+  })
+
+  it('says the nightly copy starts tonight until the platform makes one, then that it runs', async () => {
+    await renderApp('/settings')
+    expect(await screen.findByText('بتبدأ الليلة')).toBeInTheDocument()
+    expect(screen.queryByText('✓ شغّالة')).not.toBeInTheDocument()
+  })
+
+  it('shows the nightly copy as running when the last one is recent', async () => {
+    setLastAutoBackup(new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString())
+    await renderApp('/settings')
+    expect(await screen.findByText('✓ شغّالة')).toBeInTheDocument()
+    expect(screen.getByText(/بتاخد نسخة من كل النظام كل ليلة. آخر نسخة:/)).toBeInTheDocument()
   })
 })

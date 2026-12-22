@@ -81,3 +81,8 @@ export function addConfirmedPayment(amount: number, paidUntil: string) {
   db.paymentPeriods[id] = { confirmedAt: '2026-11-21T09:00:00+02:00', paidUntil }
   return id
 }
+
+/** The platform's nightly copy, as the pharmacy's settings see it. */
+export function setLastAutoBackup(at: string | null) {
+  db.settings.backup.lastAutoBackupAt = at
+}

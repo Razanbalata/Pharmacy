@@ -8,6 +8,7 @@ import {
   type SubscriptionPlan,
   type SubscriptionPlanKey,
 } from '@/entities/pharmacy'
+import { backupHealth, type BackupHealth } from '@/entities/platform/backup'
 import { useCurrentUser } from '@/entities/session'
 import { SettingRow, SettingsForm, SettingsSection } from '@/features/settings/edit-settings'
 import { SubscriptionPaymentDrawer } from '@/features/subscription/send-payment'
@@ -130,21 +131,47 @@ function PlanSection() {
   )
 }
 
-function BackupSection({ lastBackupAt }: { lastBackupAt: string | null }) {
+const AUTO_HEALTH: Record<BackupHealth, string> = {
+  fresh: 'text-success',
+  late: 'text-danger',
+  none: 'text-ink-muted',
+}
+
+function BackupSection({
+  lastBackupAt,
+  lastAutoBackupAt,
+}: {
+  lastBackupAt: string | null
+  lastAutoBackupAt: string | null
+}) {
   const { t, i18n } = useTranslation()
-  const when = lastBackupAt
-    ? new Intl.DateTimeFormat(i18n.language === 'ar' ? 'ar-PS' : 'en-GB', {
-        dateStyle: 'medium',
-        timeStyle: 'short',
-        numberingSystem: 'latn',
-      }).format(new Date(lastBackupAt))
-    : '—'
+  const format = (value: string | null) =>
+    value
+      ? new Intl.DateTimeFormat(i18n.language === 'ar' ? 'ar-PS' : 'en-GB', {
+          dateStyle: 'medium',
+          timeStyle: 'short',
+          numberingSystem: 'latn',
+        }).format(new Date(value))
+      : '—'
+  const health = backupHealth(lastAutoBackupAt)
   return (
     <SettingsSection id="backup" title={t('settings.sections.backup')}>
-      <SettingRow label={t('settings.autoBackup')} hint={t('settings.lastBackup', { when })}>
-        <span className="text-small font-semibold text-success">{t('settings.done')}</span>
+      <SettingRow
+        label={t('settings.autoBackup')}
+        hint={
+          lastAutoBackupAt
+            ? t('settings.autoBackupHint', { when: format(lastAutoBackupAt) })
+            : t('settings.autoBackupNone')
+        }
+      >
+        <span className={cn('text-small font-semibold', AUTO_HEALTH[health])}>
+          {t(`settings.autoHealth.${health}`)}
+        </span>
       </SettingRow>
-      <SettingRow label={t('settings.download')} hint={t('settings.downloadHint')}>
+      <SettingRow
+        label={t('settings.download')}
+        hint={t('settings.downloadHint', { when: format(lastBackupAt) })}
+      >
         <a href={backupDownloadUrl} className={buttonVariants({ variant: 'secondary' })}>
           {t('settings.downloadCta')}
         </a>
@@ -210,7 +237,10 @@ export function SettingsPage() {
       }
     >
       <PlanSection />
-      <BackupSection lastBackupAt={settings.data.backup.lastBackupAt} />
+      <BackupSection
+        lastBackupAt={settings.data.backup.lastBackupAt}
+        lastAutoBackupAt={settings.data.backup.lastAutoBackupAt ?? null}
+      />
       <LookSection />
     </SettingsForm>
   )

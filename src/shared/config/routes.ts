@@ -54,6 +54,7 @@ export const paths = {
   platformPharmacies: '/platform/pharmacies',
   platformPharmacyDetail: '/platform/pharmacies/:id',
   platformBilling: '/platform/billing',
+  platformBackups: '/platform/backups',
   uiKit: '/ui-kit',
 } as const
 

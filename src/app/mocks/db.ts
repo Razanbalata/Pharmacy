@@ -280,7 +280,7 @@ function initial() {
       footer: 'شكراً لزيارتكم، دمتم بصحة.',
       labelSize: '38x25',
     },
-    backup: { lastBackupAt: '2026-11-24T01:00:00Z' },
+    backup: { lastBackupAt: '2026-11-24T01:00:00Z', lastAutoBackupAt: null },
   }
   const catalog = initialCatalog()
   return {

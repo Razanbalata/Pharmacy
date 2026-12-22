@@ -6,6 +6,7 @@ import {
   Boxes,
   ClipboardCheck,
   CreditCard,
+  DatabaseBackup,
   FileText,
   FlaskConical,
   Building2,
@@ -57,6 +58,7 @@ export const NAV_ICONS: Partial<Record<string, LucideIcon>> = {
   platformRequests: Inbox,
   platformPharmacies: Building2,
   platformBilling: CreditCard,
+  platformBackups: DatabaseBackup,
   stock: Boxes,
   finance: BadgeDollarSign,
 }
