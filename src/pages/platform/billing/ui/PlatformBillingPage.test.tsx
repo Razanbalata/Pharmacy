@@ -51,7 +51,7 @@ describe('PlatformBillingPage', () => {
 
     localStorage.setItem('mockRole', 'platform')
     await userEvent.click(screen.getByRole('button', { name: 'حذف فيديو الدفع نقدي' }))
-    expect(await screen.findByText('0 من 110 شرح إلهم فيديو')).toBeInTheDocument()
+    expect(await screen.findByText('0 من 110 شرح إلهم رابط بديل')).toBeInTheDocument()
   })
 
   it('saves where pharmacies transfer, and the pharmacy then sees it', async () => {

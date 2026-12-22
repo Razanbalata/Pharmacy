@@ -31,6 +31,7 @@ export const en: Messages = {
     all: 'All guides',
     when: 'When?',
     watch: 'Watch the video',
+    videoOf: 'Walkthrough video: {{name}}',
   },
   backups: {
     title: 'Backups',
@@ -59,7 +60,8 @@ export const en: Messages = {
   },
   helpVideos: {
     title: 'Walkthrough videos',
-    subtitle: 'A video link per guide entry. Pharmacies see it in Help as soon as you save it.',
+    subtitle:
+      'Every guide entry has a video inside the app. Here you can replace one with another link; pharmacies see it as soon as you save it.',
     entry: 'Guide entry',
     entryPlaceholder: 'Pick an entry',
     url: 'Video link',
@@ -67,7 +69,7 @@ export const en: Messages = {
     saved: 'Link saved',
     pickEntry: 'Pick an entry first',
     badUrl: 'The link must start with https://',
-    count: '{{count}} of {{total}} entries have a video',
+    count: '{{count}} of {{total}} entries have a replacement link',
     open: 'Open the {{name}} video',
     remove: 'Remove the {{name}} video',
   },

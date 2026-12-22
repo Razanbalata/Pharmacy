@@ -45,4 +45,20 @@ describe('HelpButton', () => {
     await userEvent.type(screen.getByRole('searchbox', { name: 'دوّري بالشروحات' }), 'زرافة')
     expect(screen.getByText(/ما لقينا شرح بهالكلمات/)).toBeInTheDocument()
   })
+
+  it('plays the video shipped with the app inside the card', async () => {
+    videos({})
+    renderWithProviders(<HelpButton />, { route: '/sales/pos' })
+    await userEvent.click(screen.getByRole('button', { name: 'مساعدة: شو بيعمل كل زر' }))
+    const here = screen.getByRole('region', { name: 'بهالشاشة' })
+    const card = within(here).getByText('«تطبيق بنكي»').closest('details') as HTMLElement
+    await userEvent.click(within(card).getByText('«تطبيق بنكي»'))
+
+    expect(within(card).queryByRole('link', { name: 'شوفي الفيديو' })).not.toBeInTheDocument()
+    await userEvent.click(within(card).getByRole('button', { name: 'شوفي الفيديو' }))
+    expect(within(card).getByLabelText('فيديو شرح الدفع بالتحويل')).toHaveAttribute(
+      'src',
+      '/help-videos/04.10.mp4',
+    )
+  })
 })

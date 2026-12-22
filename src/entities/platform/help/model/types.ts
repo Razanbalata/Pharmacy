@@ -8,6 +8,8 @@ export interface HelpEntry {
   summary: string
   steps: string[]
   when: string
+  /** The walkthrough video shipped with the app (under /help-videos), when there is one. */
+  video?: string
 }
 
 export interface HelpSection {
