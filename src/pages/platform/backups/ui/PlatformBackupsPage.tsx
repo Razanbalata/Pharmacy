@@ -10,6 +10,7 @@ import {
   formatBytes,
   type BackupHealth,
 } from '@/entities/platform/backup'
+import { AutomationTester } from '@/features/platform/test-automation'
 import { cn } from '@/shared/lib/cn'
 import { Button, buttonVariants } from '@/shared/ui/button'
 import { SkeletonRows } from '@/shared/ui/skeleton'
@@ -58,7 +59,11 @@ export function PlatformBackupsPage() {
     <div className="flex flex-col gap-5">
       <div>
         <h1 className="font-display text-display">{t('backups.title')}</h1>
-        <p className="mt-1 max-w-3xl text-body text-ink-muted">{t('backups.subtitle')}</p>
+      </div>
+
+      <div className="max-w-3xl">
+        <h2 className="font-display text-title">{t('backups.section')}</h2>
+        <p className="mt-1 text-body text-ink-muted">{t('backups.subtitle')}</p>
       </div>
 
       <section
@@ -154,6 +159,16 @@ export function PlatformBackupsPage() {
             ))}
           </ul>
         )}
+      </section>
+
+      <section aria-labelledby="automation-test" className="flex max-w-3xl flex-col gap-3">
+        <div>
+          <h2 id="automation-test" className="font-display text-title">
+            {t('automationTest.title')}
+          </h2>
+          <p className="mt-0.5 text-small text-ink-muted">{t('automationTest.subtitle')}</p>
+        </div>
+        <AutomationTester />
       </section>
     </div>
   )

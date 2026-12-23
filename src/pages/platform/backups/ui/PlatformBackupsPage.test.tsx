@@ -28,9 +28,18 @@ describe('PlatformBackupsPage', () => {
 
   it('is in the platform menu', async () => {
     await renderApp('/platform/billing')
-    await userEvent.click(await screen.findByRole('link', { name: 'النسخ الاحتياطي' }))
+    await userEvent.click(await screen.findByRole('link', { name: 'النظام' }))
+    expect(await screen.findByRole('heading', { level: 1, name: 'النظام' })).toBeInTheDocument()
+  })
+
+  it('sends a sample of an event to the automation', async () => {
+    await renderApp('/platform/backups')
+    const tester = await screen.findByRole('region', { name: 'تجربة الأتمتة' })
+    await userEvent.click(
+      await within(tester).findByRole('button', { name: 'ابعتي مثال كود استرجاع كلمة المرور' }),
+    )
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'النسخ الاحتياطي' }),
+      await screen.findByText('انبعت «كود استرجاع كلمة المرور». شوفي تلغرام.'),
     ).toBeInTheDocument()
   })
 })

@@ -33,8 +33,30 @@ export const en: Messages = {
     watch: 'Watch the video',
     videoOf: 'Walkthrough video: {{name}}',
   },
+  automationTest: {
+    title: 'Test the automation',
+    subtitle:
+      'Send a sample of each event and check it reaches Telegram as it should. The backup sends a real copy.',
+    send: 'Send',
+    sendOf: 'Send a sample {{event}}',
+    sent: 'Sent “{{event}}”. Check Telegram.',
+    noWebhook:
+      'The automation address is not set on the server, so events only go to the log, not Telegram.',
+    events: {
+      'join_request.created': 'New join request',
+      'activation.link': 'Activation link',
+      'password.code': 'Password reset code',
+      'subscription.payment_sent': 'New subscription payment',
+      'subscription.payment_confirmed': 'Payment confirmed',
+      'subscription.payment_rejected': 'Payment rejected',
+      'error.reported': 'Error alert',
+      'backup.ready': 'Backup',
+      'digest.daily': 'Daily summary',
+    },
+  },
   backups: {
-    title: 'Backups',
+    title: 'System',
+    section: 'Backups',
     subtitle:
       'Every night at 3 (Gaza time) a copy of the whole system is made and sent to you on Telegram. The Telegram copies are the real safety: the server is wiped on every deploy.',
     latest: 'Latest copy',
@@ -163,7 +185,7 @@ export const en: Messages = {
     platformPharmacies: 'Pharmacies',
     platformPharmacyDetail: 'Pharmacy details',
     platformBilling: 'Subscriptions & payments',
-    platformBackups: 'Backups',
+    platformBackups: 'System',
     activity: 'Activity log',
     main: 'Main menu',
     openMenu: 'Open menu',

@@ -12,7 +12,26 @@ interface Copy {
 let copies: Copy[] = []
 
 /** The nightly copies of the whole system, for the platform owner. */
+const AUTOMATION_EVENTS = [
+  'join_request.created',
+  'activation.link',
+  'password.code',
+  'subscription.payment_sent',
+  'subscription.payment_confirmed',
+  'subscription.payment_rejected',
+  'error.reported',
+  'backup.ready',
+  'digest.daily',
+]
+
 export const backupHandlers = [
+  http.get(apiUrl('/api/platform/automation/test'), () =>
+    HttpResponse.json({ data: { events: AUTOMATION_EVENTS, webhookSet: true } }),
+  ),
+  http.post(apiUrl('/api/platform/automation/test'), async ({ request }) => {
+    const { event } = (await request.json()) as { event: string }
+    return HttpResponse.json({ data: { event, events: AUTOMATION_EVENTS, webhookSet: true } })
+  }),
   http.get(apiUrl('/api/platform/backups'), () =>
     HttpResponse.json({
       data: {
