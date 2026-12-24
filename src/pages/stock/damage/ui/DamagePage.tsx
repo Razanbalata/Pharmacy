@@ -84,7 +84,7 @@ export function DamagePage() {
       <StockTabs />
 
       {summary && (
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <Stat
             label={t('damage.lossThisMonth')}
             value={`${formatMoney(summary.lossThisMonth)} ₪`}
@@ -114,7 +114,7 @@ export function DamagePage() {
         </div>
       )}
 
-      <div className="grid items-start gap-5 lg:grid-cols-[380px_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[380px_minmax(0,1fr)]">
         <RecordDamageForm
           initialProductId={Number.isInteger(initial) && initial > 0 ? initial : null}
         />

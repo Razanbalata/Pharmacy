@@ -19,7 +19,7 @@ export function Segmented<Value extends string>({
 }: SegmentedProps<Value>) {
   const fallbackName = useId()
   return (
-    <fieldset className="inline-flex gap-0.5 rounded-lg bg-surface-200 p-1">
+    <fieldset className="inline-flex max-w-full flex-wrap gap-0.5 rounded-lg bg-surface-200 p-1">
       <legend className="sr-only">{label}</legend>
       {options.map((option) => (
         <label

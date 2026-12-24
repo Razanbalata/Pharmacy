@@ -68,7 +68,7 @@ function PlanSection() {
           </p>
         )
       )}
-      <div className="grid gap-3 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
         {(subscription?.plans ?? []).map((plan) => (
           <div
             key={plan.key}

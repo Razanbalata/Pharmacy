@@ -63,7 +63,7 @@ export function GettingStartedPage() {
         <ProgressRing done={done} total={onboarding.steps.length} />
       </section>
 
-      <div className="grid items-start gap-5 lg:grid-cols-[1.6fr_1fr]">
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[1.6fr_1fr]">
         <section className="overflow-hidden rounded-lg border border-border bg-surface-100 shadow-card">
           <ol>
             {onboarding.steps.map((step, index) => {

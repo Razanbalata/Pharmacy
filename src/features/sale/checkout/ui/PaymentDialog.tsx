@@ -288,7 +288,7 @@ export function PaymentDialog({ open, onClose, onPaid }: PaymentDialogProps) {
               )}
             </Field>
             {payerId !== null && (
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <Field
                   label={t('payment.payer.amount')}
                   error={payerInvalid ? t('payment.payer.invalid') : undefined}
@@ -338,7 +338,7 @@ export function PaymentDialog({ open, onClose, onPaid }: PaymentDialogProps) {
             <p className="text-small text-ink-muted">
               {t('payment.rx.items', { names: rxLines.map((line) => line.name).join('، ') })}
             </p>
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Field label={t('payment.rx.doctor')} optional={!rxMissing}>
                 {(field) => (
                   <Input

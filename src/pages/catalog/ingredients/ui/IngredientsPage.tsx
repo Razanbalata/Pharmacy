@@ -143,7 +143,7 @@ export function IngredientsPage() {
       {isPending ? (
         <SkeletonRows />
       ) : (
-        <div className="grid items-start gap-4 lg:grid-cols-[300px_minmax(0,1fr)]">
+        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[300px_minmax(0,1fr)]">
           <nav
             aria-label={t('ingredients.list')}
             className="flex flex-col gap-2 rounded-lg border border-border bg-surface-100 shadow-card p-3"

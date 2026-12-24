@@ -127,7 +127,7 @@ export function CountSheet({ count, canApprove }: CountSheetProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <dl className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {(
           [
             ['counted', `${counted.length} / ${rows.length}`],

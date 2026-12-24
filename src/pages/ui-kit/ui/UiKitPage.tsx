@@ -104,7 +104,7 @@ export function UiKitPage() {
       </Section>
 
       <Section title="الحقول والاختيار بالبحث">
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="اسم الصنف" hint="بالعربي أو الإنجليزي">
             {(control) => <Input {...control} defaultValue="Panadol Extra" />}
           </Field>
@@ -174,7 +174,7 @@ export function UiKitPage() {
       </Section>
 
       <Section title="الحالة الفاضية والتحميل">
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <EmptyState
             icon={<LayoutGrid className="size-6" />}
             tone="brand"

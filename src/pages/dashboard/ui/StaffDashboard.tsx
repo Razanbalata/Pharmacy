@@ -129,7 +129,7 @@ export function StaffDashboard({ data, role }: { data: Dashboard; role: Role }) 
         )}
       </section>
 
-      <div className="grid gap-5 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         <section
           aria-labelledby="expiring-soon"
           className="rounded-lg border border-border bg-surface-100 shadow-card p-4"

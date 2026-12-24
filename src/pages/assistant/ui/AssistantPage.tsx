@@ -108,7 +108,7 @@ function AssistantScreen() {
         </Button>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[16rem_1fr]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[16rem_1fr]">
         <nav aria-label={t('assistant.conversations')} className="flex flex-col gap-3">
           <Button variant="secondary" onClick={() => start.mutate()} disabled={start.isPending}>
             {t('assistant.newChat')}

@@ -112,7 +112,7 @@ export function StaffFormDrawer({ open, onClose, member }: StaffFormDrawerProps)
           <Field label={t('staff.form.name')} error={errorText(formState.errors.name?.message)}>
             {(field) => <Input {...field} {...register('name')} />}
           </Field>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Field
               label={t('staff.form.phone')}
               hint={t('staff.form.phoneHint')}
@@ -146,7 +146,7 @@ export function StaffFormDrawer({ open, onClose, member }: StaffFormDrawerProps)
           </div>
           <fieldset className="flex flex-col gap-2">
             <legend className="mb-1.5 text-small font-semibold">{t('staff.form.role')}</legend>
-            <div className="grid gap-2.5 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
               {(['pharmacist', 'cashier'] as const).map((option) => (
                 <label
                   key={option}

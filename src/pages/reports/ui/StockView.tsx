@@ -74,7 +74,7 @@ export function StockView() {
       <div className="flex justify-end">
         <ReportActions name={t('reports.titles.stock')} rows={rows} />
       </div>
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Stat label={t('reports.stock.valueAtCost')} value={`${money(data.valueAtCost)} ₪`} />
         <Stat label={t('reports.stock.valueAtPrice')} value={`${money(data.valueAtPrice)} ₪`} />
         <Stat
@@ -92,7 +92,7 @@ export function StockView() {
       </div>
 
       <Card id="stock-expiry" title={t('reports.stock.expiry')}>
-        <ul className="grid gap-3 md:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-3 md:grid-cols-3">
           {risks.map((risk) => (
             <li key={risk.key}>
               <Link
@@ -108,7 +108,7 @@ export function StockView() {
         </ul>
       </Card>
 
-      <div className="grid gap-5 lg:grid-cols-[1fr_20rem]">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1fr_20rem]">
         <Card id="stock-nearest" title={t('reports.stock.nearest')}>
           <table className="w-full text-body">
             <caption className="sr-only">{t('reports.stock.nearest')}</caption>

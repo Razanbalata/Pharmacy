@@ -155,7 +155,7 @@ export function CustomerStatementPage() {
         </div>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div
           className={cn(
             'rounded-lg border p-4',
@@ -181,7 +181,7 @@ export function CustomerStatementPage() {
         </div>
       </div>
 
-      <div className="grid gap-5 xl:grid-cols-[1fr_18rem]">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1fr_18rem]">
         <div className="flex flex-col gap-3">
           <div className="flex items-center gap-3">
             <span className="text-small text-ink-muted">{t('customerStatement.period')}</span>

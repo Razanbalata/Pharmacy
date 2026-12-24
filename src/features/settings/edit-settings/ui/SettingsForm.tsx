@@ -36,7 +36,7 @@ export function SettingsSection({
     <section
       id={id}
       aria-labelledby={`${id}-title`}
-      className="flex scroll-mt-48 flex-col gap-1 rounded-xl border border-border bg-surface-100 px-6 py-5 shadow-card"
+      className="flex scroll-mt-48 flex-col gap-1 rounded-xl border border-border bg-surface-100 px-4 py-5 shadow-card sm:px-6"
     >
       <h2 id={`${id}-title`} className="pb-3 font-display text-subheading font-semibold">
         {title}
@@ -70,7 +70,7 @@ export function SettingRow({
         )}
         {hint && <p className="mt-0.5 text-caption text-ink-muted">{hint}</p>}
       </div>
-      {children}
+      <div className="max-w-full min-w-0">{children}</div>
     </div>
   )
 }
@@ -172,7 +172,7 @@ export function SettingsForm({
             <div className="pb-4">
               <LogoPicker profile={profile} />
             </div>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field
                 label={t('auth.setup.name')}
                 error={errorText(formState.errors.profile?.name?.message)}
@@ -231,7 +231,7 @@ export function SettingsForm({
               <span className="text-body">{t('auth.setup.shekel')}</span>
             </SettingRow>
             <SettingRow label={t('settings.paymentMethods')}>
-              <div className="flex min-w-72 flex-col gap-2.5">
+              <div className="flex flex-col gap-2.5 sm:min-w-72">
                 <label className="flex items-center gap-2.5">
                   <Switch {...register('sale.paymentMethods.cash')} />
                   {t('settings.cash')}

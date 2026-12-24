@@ -142,7 +142,7 @@ export function StaffPage() {
         loading={isPending}
       />
 
-      <div className="grid gap-3 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
         {(['manager', 'pharmacist', 'cashier'] as const).map((role) => (
           <div
             key={role}

@@ -118,7 +118,7 @@ export function PlatformPharmaciesPage() {
         <p className="mt-1 text-body text-ink-muted">{t('tenants.subtitle')}</p>
       </div>
       {summary && (
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <Stat label={t('tenants.paid')} value={summary.paid} />
           <Stat label={t('tenants.trial')} value={summary.trial} />
           <Stat

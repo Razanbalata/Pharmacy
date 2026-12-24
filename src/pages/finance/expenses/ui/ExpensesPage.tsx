@@ -112,7 +112,7 @@ export function ExpensesPage() {
         />
       </div>
 
-      <div className="grid gap-5 xl:grid-cols-[18rem_1fr]">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[18rem_1fr]">
         {summary && (
           <section
             aria-labelledby="expenses-total"

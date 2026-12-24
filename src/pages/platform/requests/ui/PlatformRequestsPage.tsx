@@ -147,7 +147,7 @@ export function PlatformRequestsPage() {
         })}
       </div>
 
-      <div className="grid items-start gap-5 lg:grid-cols-[1fr_420px]">
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[1fr_420px]">
         <div className="overflow-hidden rounded-lg border border-border bg-surface-100 shadow-card">
           {all.isPending && (
             <div className="p-4">

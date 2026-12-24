@@ -13,7 +13,14 @@ const ITEMS = [
 ] as const
 
 /** The platform owner's menu. Purple, so it is never mixed up with a pharmacy's screens. */
-export function PlatformNav({ footer }: { footer?: ReactNode }) {
+export function PlatformNav({
+  footer,
+  onNavigate,
+}: {
+  footer?: ReactNode
+  /** Closes the phone menu after a tap. */
+  onNavigate?: () => void
+}) {
   const { t } = useTranslation()
   return (
     <nav
@@ -33,6 +40,7 @@ export function PlatformNav({ footer }: { footer?: ReactNode }) {
         <NavLink
           key={key}
           to={paths[key]}
+          onClick={onNavigate}
           className={({ isActive }) =>
             cn(
               'flex items-center gap-3 rounded-lg px-3 py-2.5 text-body font-medium transition-colors',

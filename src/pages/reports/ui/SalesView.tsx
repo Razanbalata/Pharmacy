@@ -65,7 +65,7 @@ export function SalesView({
         <ReportActions name={`${t('reports.titles.sales')} ${data.from} ${data.to}`} rows={rows} />
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Stat
           label={t('reports.sales.total')}
           value={`${formatMoney(data.sales)} ₪`}
@@ -101,7 +101,7 @@ export function SalesView({
         />
       </Card>
 
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <Card id="sales-method" title={t('reports.sales.byMethod')}>
           <ul className="flex flex-col gap-3">
             {methods.map((key) => (

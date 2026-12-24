@@ -13,6 +13,11 @@
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 @layer base {
+  /* Browsers keep a fieldset as wide as its content, so a row of tabs pushed the page sideways on phones. */
+  fieldset {
+    min-inline-size: 0;
+  }
+
   html {
     font-family: var(--font-sans);
     background: var(--color-surface-0);

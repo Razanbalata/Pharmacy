@@ -118,7 +118,7 @@ export function PlatformPharmacyPage() {
         </div>
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         <section
           aria-labelledby="tenant-details"
           className="rounded-lg border border-border bg-surface-100 shadow-card p-4"

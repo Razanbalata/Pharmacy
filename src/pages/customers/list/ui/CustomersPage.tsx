@@ -235,7 +235,7 @@ export function CustomersPage() {
       </div>
 
       {summary && (
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <Stat label={t('customers.totalDebt')} value={`${formatMoney(summary.totalDebt)} ₪`} />
           <Stat label={t('customers.withDebt')} value={String(summary.withDebt)} />
           <Stat

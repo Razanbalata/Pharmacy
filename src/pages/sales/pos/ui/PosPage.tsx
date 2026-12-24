@@ -97,7 +97,7 @@ export function PosPage() {
           {t('held.title')}
         </Button>
       </TillHeader>
-      <main className="grid min-h-0 grow gap-4 p-4 lg:grid-cols-[420px_minmax(0,1fr)]">
+      <main className="grid grid-cols-1 min-h-0 grow gap-4 p-4 lg:grid-cols-[420px_minmax(0,1fr)]">
         <h1 className="sr-only">{t('pos.title')}</h1>
         <CartPanel
           onPay={() => setOpen('pay')}

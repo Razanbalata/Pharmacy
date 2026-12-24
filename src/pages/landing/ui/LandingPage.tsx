@@ -46,7 +46,9 @@ function Logo() {
       <span className="flex size-9 items-center justify-center rounded-lg bg-brand font-display text-subheading font-bold text-on-brand">
         ف
       </span>
-      <span className="font-display text-subheading font-bold text-ink">{t('app.name')}</span>
+      <span className="font-display text-subheading font-bold text-ink max-[359px]:sr-only">
+        {t('app.name')}
+      </span>
     </span>
   )
 }
@@ -67,7 +69,7 @@ export function LandingPage() {
   return (
     <div className="min-h-dvh bg-surface-0 text-ink">
       <header className="sticky top-0 z-20 border-b border-border bg-surface-0/85 backdrop-blur">
-        <div className={cn(section, 'flex h-16 items-center gap-6')}>
+        <div className={cn(section, 'flex h-16 items-center gap-2 sm:gap-6')}>
           <Logo />
           <nav aria-label={t('app.name')} className="hidden items-center gap-1 md:flex">
             {(['features', 'how', 'roles'] as const).map((key) => (
@@ -80,9 +82,11 @@ export function LandingPage() {
               </a>
             ))}
           </nav>
-          <div className="ms-auto flex items-center gap-1">
+          <div className="ms-auto flex shrink-0 items-center gap-0.5 sm:gap-1">
             <LanguageToggle />
-            <ThemeToggle />
+            <span className="hidden sm:contents">
+              <ThemeToggle />
+            </span>
             <Link
               to={paths.login}
               className={cn(
@@ -190,7 +194,7 @@ export function LandingPage() {
               </h2>
               <p className="mt-3 text-body text-ink-muted">{t('landing.featuresSub')}</p>
             </div>
-            <ul className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid-cols-1 mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {FEATURES.map(({ key, icon: Icon }) => (
                 <li
                   key={key}
@@ -224,7 +228,7 @@ export function LandingPage() {
             >
               {t('landing.howTitle')}
             </h2>
-            <ol className="mt-12 grid gap-5 md:grid-cols-3">
+            <ol className="grid-cols-1 mt-12 grid gap-5 md:grid-cols-3">
               {steps.map((step, index) => (
                 <li
                   key={step.title}

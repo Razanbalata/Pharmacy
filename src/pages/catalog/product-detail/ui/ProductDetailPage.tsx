@@ -197,7 +197,7 @@ export function ProductDetailPage() {
     <div className="flex flex-col gap-5">
       <Header product={product} canManage={canManage} />
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Stat
           label={t('products.detail.quantity')}
           value={formatQuantity(product.quantity, product.unit)}
@@ -229,7 +229,7 @@ export function ProductDetailPage() {
         />
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[2fr_1fr]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[2fr_1fr]">
         <div className="flex flex-col gap-4">
           <Card title={t('products.detail.batches')}>
             {product.batches.length === 0 ? (

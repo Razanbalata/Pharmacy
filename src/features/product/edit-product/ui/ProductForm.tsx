@@ -150,7 +150,7 @@ export function ProductForm({ product, defaultMinStock = 5, onSaved, onCancel }:
     <form
       noValidate
       onSubmit={submit(false)}
-      className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_300px]"
+      className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_300px]"
     >
       <div className="flex flex-col gap-5">
         {adding && <CatalogSearch onPick={(entry) => void fillFromCatalog(entry)} />}
@@ -161,7 +161,7 @@ export function ProductForm({ product, defaultMinStock = 5, onSaved, onCancel }:
         )}
 
         <Section title={t('products.form.basics')}>
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <Field label={t('products.form.name')} error={errorText(errors.name?.message)}>
               {(field) => <Input {...field} {...register('name')} dir="auto" />}
             </Field>
@@ -279,7 +279,7 @@ export function ProductForm({ product, defaultMinStock = 5, onSaved, onCancel }:
         </Section>
 
         <Section title={t('products.form.stock')}>
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <Field
               label={t('products.form.minStock')}
               hint={t('products.form.minStockHint')}
@@ -328,7 +328,7 @@ export function ProductForm({ product, defaultMinStock = 5, onSaved, onCancel }:
                 {t('products.form.opening')}
               </label>
               {hasOpening && (
-                <div className="grid gap-4 md:grid-cols-3">
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                   <Field
                     label={t('products.form.openingQuantity')}
                     error={errorText(errors.opening?.quantity?.message)}

@@ -217,7 +217,7 @@ export function ManagerDashboard({ data }: { data: Dashboard }) {
       </div>
 
       {cards.length > 0 && (
-        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {cards.map((card) => (
             <li key={card.key}>
               <Link
@@ -240,7 +240,7 @@ export function ManagerDashboard({ data }: { data: Dashboard }) {
         </ul>
       )}
 
-      <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {kpis.map((kpi) => (
           <li key={kpi.key}>
             <Link
@@ -257,7 +257,7 @@ export function ManagerDashboard({ data }: { data: Dashboard }) {
         ))}
       </ul>
 
-      <div className="grid gap-5 xl:grid-cols-[1fr_22rem]">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1fr_22rem]">
         <SalesTrend />
         <section
           aria-labelledby="quick-notes"
@@ -293,7 +293,7 @@ export function ManagerDashboard({ data }: { data: Dashboard }) {
         </section>
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <section
           aria-labelledby="quick-actions"
           className="rounded-lg border border-border bg-surface-100 shadow-card p-4"

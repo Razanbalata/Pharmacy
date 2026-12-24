@@ -21,7 +21,7 @@ function OrderView({ order }: { order: PurchaseOrder }) {
   const { t } = useTranslation()
   const open = order.status === 'sent' || order.status === 'partial'
   return (
-    <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
+    <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
       <section className="print-area flex flex-col gap-3 rounded-lg border border-border bg-surface-100 shadow-card p-5">
         {order.status === 'sent' && (
           <p className="rounded-md bg-info-soft px-3 py-2 text-small text-info">

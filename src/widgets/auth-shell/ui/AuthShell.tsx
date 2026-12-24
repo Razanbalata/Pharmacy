@@ -25,7 +25,7 @@ export function AuthShell({ children, headline, sub, aside }: AuthShellProps) {
 
   return (
     <div className="flex min-h-dvh bg-surface-0">
-      <div className="flex flex-1 flex-col px-5 py-6 sm:px-10">
+      <div className="flex min-w-0 flex-1 flex-col px-5 py-6 sm:px-10">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Link
             to={paths.welcome}
@@ -48,7 +48,7 @@ export function AuthShell({ children, headline, sub, aside }: AuthShellProps) {
           </div>
         </div>
         <div className="mx-auto flex w-full max-w-5xl flex-1 items-center justify-center gap-8 py-8">
-          <main className="flex w-full max-w-[440px] flex-col gap-5">{children}</main>
+          <main className="flex w-full max-w-[440px] min-w-0 flex-col gap-5">{children}</main>
           {aside && <div className="hidden w-80 shrink-0 xl:block">{aside}</div>}
         </div>
       </div>

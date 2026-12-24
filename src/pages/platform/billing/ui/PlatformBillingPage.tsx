@@ -121,7 +121,7 @@ export function PlatformBillingPage() {
           <SkeletonRows rows={3} />
         ) : (
           <>
-            <ul className="grid gap-3 md:grid-cols-3">
+            <ul className="grid grid-cols-1 gap-3 md:grid-cols-3">
               {data.plans.map((plan) => (
                 <li
                   key={plan.key}

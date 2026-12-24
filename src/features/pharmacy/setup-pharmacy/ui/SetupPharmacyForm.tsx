@@ -74,7 +74,7 @@ export function SetupPharmacyForm() {
     <form
       noValidate
       onSubmit={handleSubmit((values) => mutation.mutate(values))}
-      className="grid items-start gap-5 lg:grid-cols-[1.1fr_1fr]"
+      className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[1.1fr_1fr]"
     >
       <section className="flex flex-col gap-4 rounded-lg border border-border bg-surface-100 shadow-card p-6">
         <div>
@@ -84,7 +84,7 @@ export function SetupPharmacyForm() {
         <Field label={t('auth.setup.name')} error={errorText(formState.errors.name?.message)}>
           {(field) => <Input {...field} {...register('name')} />}
         </Field>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label={t('auth.setup.city')} error={errorText(formState.errors.city?.message)}>
             {(field) => (
               <Controller
@@ -105,7 +105,7 @@ export function SetupPharmacyForm() {
         <Field label={t('auth.setup.address')} error={errorText(formState.errors.address?.message)}>
           {(field) => <Input {...field} {...register('address')} />}
         </Field>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label={t('auth.setup.phone')} error={errorText(formState.errors.phone?.message)}>
             {(field) => (
               <Input

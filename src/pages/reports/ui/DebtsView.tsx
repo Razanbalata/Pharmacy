@@ -46,7 +46,7 @@ export function DebtsView() {
       <div className="flex justify-end">
         <ReportActions name={t('reports.titles.debts')} rows={rows} />
       </div>
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <Card id="debts-customers" title={t('reports.debts.customers')}>
           <p className="tabular font-display text-display">{formatMoney(customers.total)} ₪</p>
           <dl className="grid grid-cols-3 gap-2">

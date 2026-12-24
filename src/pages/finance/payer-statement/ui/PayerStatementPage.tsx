@@ -79,7 +79,7 @@ export function PayerStatementPage() {
         </div>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <div className="rounded-lg border border-warning bg-warning-soft p-4">
           <p className="text-small text-warning">{t('payers.statement.owedNow')}</p>
           <p className="tabular mt-1 font-display text-title">{formatMoney(payer.balance)} ₪</p>

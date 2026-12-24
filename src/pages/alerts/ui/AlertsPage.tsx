@@ -89,7 +89,7 @@ export function AlertsPage() {
         </div>
       )}
 
-      <div className="grid gap-5 xl:grid-cols-[1fr_20rem]">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1fr_20rem]">
         <div className="flex flex-col gap-4">
           {isPending && <SkeletonRows rows={6} />}
           {!isPending && groups.length === 0 && (

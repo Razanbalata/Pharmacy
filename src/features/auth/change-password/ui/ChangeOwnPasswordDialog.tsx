@@ -1,3 +1,4 @@
+import { cn } from '@/shared/lib/cn'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation } from '@tanstack/react-query'
 import { useEffect } from 'react'
@@ -122,15 +123,27 @@ export function ChangeOwnPasswordDialog({ open, onClose }: { open: boolean; onCl
 }
 
 /** A menu row that opens the dialog; for menus that stay on screen. */
-export function ChangeOwnPasswordButton({ onClick }: { onClick: () => void }) {
+export function ChangeOwnPasswordButton({
+  onClick,
+  onDark = false,
+}: {
+  onClick: () => void
+  /** Light text for the dark platform sidebar. */
+  onDark?: boolean
+}) {
   const { t } = useTranslation()
   return (
     <button
       type="button"
       onClick={onClick}
-      className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-start text-small font-medium text-ink transition-colors hover:bg-surface-200"
+      className={cn(
+        'flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-start text-small font-medium transition-colors',
+        onDark
+          ? 'text-white/85 hover:bg-white/10 hover:text-white'
+          : 'text-ink hover:bg-surface-200',
+      )}
     >
-      <KeyRound aria-hidden className="size-4 text-ink-muted" />
+      <KeyRound aria-hidden className={cn('size-4', onDark ? 'text-current' : 'text-ink-muted')} />
       {t('auth.change.ownTitle')}
     </button>
   )

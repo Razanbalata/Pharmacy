@@ -70,6 +70,10 @@ function UserMenu({ user }: { user: CurrentUser }) {
               </p>
             </div>
           </div>
+          <div className="flex items-center gap-1 border-b border-border px-3 py-2 sm:hidden">
+            <LanguageToggle />
+            <ThemeToggle />
+          </div>
           <div className="flex flex-col p-1.5">
             {canAccess(user.role, 'settings') && (
               <Link
@@ -104,7 +108,7 @@ export function Topbar({ user, onOpenMenu, onOpenSearch }: TopbarProps) {
   const unread = showAlerts ? (alerts?.unread ?? 0) : 0
 
   return (
-    <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-border bg-surface-100/95 px-4 backdrop-blur sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-20 flex h-16 items-center gap-2 border-b border-border bg-surface-100/95 px-4 backdrop-blur sm:px-6 lg:px-8">
       <button
         type="button"
         onClick={onOpenMenu}
@@ -117,7 +121,8 @@ export function Topbar({ user, onOpenMenu, onOpenSearch }: TopbarProps) {
       <button
         type="button"
         onClick={onOpenSearch}
-        className="flex h-10 max-w-lg flex-1 items-center gap-2.5 rounded-lg border border-border bg-surface-0 px-3.5 text-start text-small text-ink-muted transition-colors hover:border-border-strong hover:text-ink"
+        aria-label={t('shell.search')}
+        className="flex h-10 max-w-lg min-w-0 flex-1 items-center gap-2.5 rounded-lg border border-border bg-surface-0 px-3.5 text-start text-small text-ink-muted transition-colors hover:border-border-strong hover:text-ink"
       >
         <Search aria-hidden className="size-4 shrink-0" />
         <span className="flex-1 truncate">{t('shell.search')}</span>
@@ -126,7 +131,7 @@ export function Topbar({ user, onOpenMenu, onOpenSearch }: TopbarProps) {
         </kbd>
       </button>
 
-      <div className="ms-auto flex items-center gap-2">
+      <div className="ms-auto flex shrink-0 items-center gap-1 sm:gap-2">
         <Link
           to={paths.pos}
           className="hidden h-10 items-center gap-2 rounded-lg bg-brand px-4 text-body font-semibold text-on-brand shadow-card transition-colors hover:bg-brand-strong sm:flex"
@@ -135,8 +140,10 @@ export function Topbar({ user, onOpenMenu, onOpenSearch }: TopbarProps) {
           {t('shell.newSale')}
         </Link>
         <div className="flex items-center">
-          <LanguageToggle />
-          <ThemeToggle />
+          <span className="hidden items-center sm:flex">
+            <LanguageToggle />
+            <ThemeToggle />
+          </span>
           <HelpButton />
           {showAlerts && <AlertsMenu unread={unread} />}
         </div>

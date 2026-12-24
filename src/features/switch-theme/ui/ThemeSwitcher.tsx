@@ -14,7 +14,7 @@ export function ThemeSwitcher({ className }: { className?: string }) {
   return (
     <fieldset
       className={cn(
-        'inline-flex gap-1 rounded-lg border border-border bg-surface-200/70 p-1',
+        'inline-flex max-w-full flex-wrap gap-1 rounded-lg border border-border bg-surface-200/70 p-1',
         className,
       )}
     >

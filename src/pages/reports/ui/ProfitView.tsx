@@ -144,7 +144,7 @@ export function ProfitView({
         </p>
       </Card>
 
-      <div className="grid gap-5 lg:grid-cols-[1fr_20rem]">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1fr_20rem]">
         <Card id="profit-category" title={t('reports.profit.byCategory')}>
           <table className="w-full text-body">
             <caption className="sr-only">{t('reports.profit.byCategory')}</caption>

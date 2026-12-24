@@ -9,11 +9,11 @@ interface StepsProps {
 /** "1 Request — 2 Activation — 3 Pharmacy" at the top of multi-step flows. */
 export function Steps({ steps, current }: StepsProps) {
   return (
-    <ol className="flex items-center gap-2.5">
+    <ol className="flex items-center gap-1.5 sm:gap-2.5">
       {steps.map((label, index) => {
         const state = index < current ? 'done' : index === current ? 'current' : 'next'
         return (
-          <li key={label} className="flex flex-1 items-center gap-2.5 last:flex-none">
+          <li key={label} className="flex flex-1 items-center gap-1.5 last:flex-none sm:gap-2.5">
             <span
               {...(state === 'current' ? { 'aria-current': 'step' as const } : {})}
               className={cn(
@@ -31,7 +31,8 @@ export function Steps({ steps, current }: StepsProps) {
               >
                 {state === 'done' ? '✓' : index + 1}
               </span>
-              {label}
+              {/* On the smallest phones only the current step keeps its words, so the row fits. */}
+              <span className={cn(state !== 'current' && 'max-[399px]:sr-only')}>{label}</span>
             </span>
             {index < steps.length - 1 && (
               <span

@@ -55,7 +55,7 @@ function DashboardBody() {
           <Skeleton key={key} className="h-28 rounded-lg" />
         ))}
       </div>
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <Skeleton className="h-72 rounded-lg lg:col-span-2" />
         <Skeleton className="h-72 rounded-lg" />
       </div>
@@ -65,7 +65,7 @@ function DashboardBody() {
 
 function DetailBody() {
   return (
-    <div className="grid gap-4 lg:grid-cols-3">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
       <div className="flex flex-col gap-4 lg:col-span-2">
         <Skeleton className="h-40 rounded-lg" />
         <Skeleton className="h-64 rounded-lg" />
@@ -79,7 +79,7 @@ function FormBody() {
   return (
     <div className="flex max-w-3xl flex-col gap-5 rounded-lg border border-border bg-surface-100 shadow-card p-6">
       {[0, 1, 2, 3].map((key) => (
-        <div key={key} className="grid gap-4 sm:grid-cols-2">
+        <div key={key} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="flex flex-col gap-2">
             <Skeleton className="h-4 w-24" />
             <Skeleton className="h-10" />

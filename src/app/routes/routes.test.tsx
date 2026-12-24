@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { describe, expect, it } from 'vitest'
@@ -75,5 +75,21 @@ describe('routes', () => {
     const router = renderAt('/platform/requests')
     expect(await screen.findByRole('heading', { level: 1, name: /الخير يا/ })).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/')
+  })
+
+  it('opens the platform menu from the burger on a phone and closes it after choosing a screen', async () => {
+    localStorage.setItem('mockRole', 'platform')
+    const router = renderAt('/platform/requests')
+    await screen.findByRole('heading', { level: 1, name: 'طلبات الانضمام' })
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'فتح القائمة' }))
+    const menu = await screen.findByRole('dialog')
+    const link = menu.querySelector('a[href="/platform/pharmacies"]') as HTMLElement
+    expect(link).toHaveTextContent('الصيدليات')
+
+    await userEvent.click(link)
+    await waitFor(() => expect(router.state.location.pathname).toBe('/platform/pharmacies'))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
   })
 })

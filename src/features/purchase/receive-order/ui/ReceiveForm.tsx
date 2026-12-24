@@ -156,7 +156,7 @@ export function ReceiveForm({ order, onDone }: ReceiveFormProps) {
   const cell = 'px-2 py-2.5 align-top'
 
   return (
-    <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
+    <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
       <section className="flex flex-col gap-4 rounded-lg border border-border bg-surface-100 shadow-card p-5">
         <Field label={t('purchases.receive.invoice')} optional className="max-w-xs">
           {(field) => (

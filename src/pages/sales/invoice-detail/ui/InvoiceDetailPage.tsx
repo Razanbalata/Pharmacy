@@ -109,7 +109,7 @@ export function InvoiceDetailPage() {
         </div>
       </div>
 
-      <dl className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <div className={card}>
           <dt className="text-small text-ink-muted">{t('invoiceDetail.customer')}</dt>
           <dd className="mt-1 font-semibold">{invoice.customer?.name ?? t('invoices.walkIn')}</dd>
@@ -143,7 +143,7 @@ export function InvoiceDetailPage() {
         )}
       </dl>
 
-      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
         <section className="flex flex-col gap-3 rounded-lg border border-border bg-surface-100 shadow-card p-4">
           <div className="relative overflow-x-auto">
             <table className="w-full text-body">
