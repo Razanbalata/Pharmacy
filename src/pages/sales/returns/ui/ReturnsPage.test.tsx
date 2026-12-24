@@ -20,7 +20,7 @@ describe('ReturnsPage', () => {
   })
 
   it('returns one item to stock and writes another off, off the customer debt', async () => {
-    vi.spyOn(window, 'print').mockImplementation(() => {})
+    const print = vi.spyOn(window, 'print').mockImplementation(() => {})
     const { router } = await renderApp('/sales/returns?invoice=241')
     await userEvent.click(
       await screen.findByRole('button', { name: 'زيدي Glucophage 500mg 50 Tablets' }),
@@ -42,6 +42,17 @@ describe('ReturnsPage', () => {
     await userEvent.click(screen.getByRole('button', { name: 'تأكيد المرتجع' }))
 
     expect(await screen.findByText('انعمل المرتجع RT-0013 بـ 61.00 ₪')).toBeInTheDocument()
+
+    // The slip is on screen with what came back before the print window opens, never an empty page.
+    const slip = await screen.findByRole('dialog', { name: 'إيصال المرتجع' })
+    expect(within(slip).getByText('RT-0013')).toBeInTheDocument()
+    expect(within(slip).getByText('INV-000241')).toBeInTheDocument()
+    expect(within(slip).getByText('Glucophage 500mg 50 Tablets')).toBeInTheDocument()
+    expect(within(slip).getByText('Vitamin D3 1000IU 30 Capsules')).toBeInTheDocument()
+    expect(within(slip).getByText('خصم من دين محمود عياد')).toBeInTheDocument()
+    await waitFor(() => expect(print).toHaveBeenCalledOnce())
+    expect(router.state.location.pathname).toBe('/sales/returns')
+    await userEvent.click(within(slip).getByRole('button', { name: 'تم' }))
     await waitFor(() => expect(router.state.location.pathname).toBe('/sales/invoices/241'))
     expect(await screen.findByText('مرتجع جزئي')).toBeInTheDocument()
     expect(screen.getAllByText('رجع 1')).toHaveLength(2)

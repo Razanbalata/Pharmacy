@@ -36,6 +36,7 @@ export function PosPage() {
   const [params, setParams] = useSearchParams()
   const [open, setOpen] = useState<Open>(params.get('held') === '1' ? 'held' : null)
   const [receipt, setReceipt] = useState<Invoice | null>(null)
+  const [printReceipt, setPrintReceipt] = useState(false)
   const [newCustomer, setNewCustomer] = useState<string | null>(null)
   const { data: current, isPending } = useQuery(shiftQueries.current())
   const { hold } = useHeldSales()
@@ -120,8 +121,9 @@ export function PosPage() {
         <PaymentDialog
           open
           onClose={() => setOpen(null)}
-          onPaid={(invoice) => {
+          onPaid={(invoice, { print }) => {
             setOpen(null)
+            setPrintReceipt(print)
             setReceipt(invoice)
           }}
         />
@@ -144,6 +146,7 @@ export function PosPage() {
       />
       <ReceiptDialog
         invoice={receipt}
+        printOnOpen={printReceipt}
         onClose={() => {
           setReceipt(null)
           document.getElementById(SEARCH_INPUT_ID)?.focus()

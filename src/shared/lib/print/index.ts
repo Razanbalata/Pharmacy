@@ -1,0 +1,1 @@
+export { usePrintWhenReady } from './usePrintWhenReady'

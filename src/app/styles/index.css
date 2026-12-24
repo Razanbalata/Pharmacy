@@ -69,6 +69,10 @@
  * with .print-area; everything else, the sidebar and top bar included, is left off paper.
  */
 @media print {
+  html,
+  body {
+    background: white !important;
+  }
   body * {
     visibility: hidden;
   }
@@ -78,8 +82,35 @@
   }
   .print-area {
     position: absolute;
-    inset: 0;
+    inset: 0 0 auto;
     padding: 0;
+    max-height: none !important;
+    overflow: visible !important;
+    border: 0 !important;
     background: white;
+  }
+  /*
+   * A receipt inside a window (a <dialog>) was cut to the window's height and position on paper:
+   * on print the window and everything around the printed part stop clipping and fill the page.
+   */
+  dialog[open]:has(.print-area) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: auto;
+    max-height: none;
+    margin: 0;
+    border: 0;
+    box-shadow: none;
+    background: transparent;
+  }
+  dialog[open]:has(.print-area)::backdrop {
+    background: transparent;
+  }
+  :has(> .print-area),
+  :has(.print-area) {
+    overflow: visible !important;
+    max-height: none !important;
   }
 }

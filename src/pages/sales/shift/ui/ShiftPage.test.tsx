@@ -24,7 +24,10 @@ describe('ShiftPage', () => {
   })
 
   it('needs a note for a difference, then closes and prints', async () => {
-    const print = vi.spyOn(window, 'print').mockImplementation(() => {})
+    const printed: string[] = []
+    const print = vi.spyOn(window, 'print').mockImplementation(() => {
+      printed.push(document.querySelector('.print-area')?.textContent ?? '')
+    })
     await clearHeld()
     const { router } = await renderApp('/sales/shift')
     await screen.findByRole('heading', { name: 'إغلاق الوردية 14' })
@@ -36,7 +39,10 @@ describe('ShiftPage', () => {
     await userEvent.type(screen.getByLabelText('ملاحظة على الفرق'), 'أعطيت باقي زيادة لزبون')
     await userEvent.click(screen.getByRole('button', { name: 'إغلاق الوردية وطباعة الملخص' }))
     expect(await screen.findByText('انغلقت الوردية 14')).toBeInTheDocument()
-    expect(print).toHaveBeenCalledOnce()
+    await waitFor(() => expect(print).toHaveBeenCalledOnce())
+    // What reaches the paper is the shift summary, not an empty page.
+    expect(printed[0]).toContain('الوردية 14')
+    expect(printed[0]).toContain('النقد المتوقع بالدرج496.00')
     await waitFor(() => expect(router.state.location.pathname).toBe('/'))
   })
 

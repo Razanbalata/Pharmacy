@@ -4,6 +4,7 @@ import { Receipt, type Invoice } from '@/entities/invoice'
 import { paymentAccountQueries } from '@/entities/payment-account'
 import { pharmacyQueries } from '@/entities/pharmacy'
 import { formatMoney } from '@/shared/lib/money'
+import { usePrintWhenReady } from '@/shared/lib/print'
 import { whatsappLink } from '@/shared/lib/validation'
 import { Button, buttonVariants } from '@/shared/ui/button'
 import { Dialog } from '@/shared/ui/dialog'
@@ -11,14 +12,21 @@ import { Dialog } from '@/shared/ui/dialog'
 interface ReceiptDialogProps {
   invoice: Invoice | null
   onClose: () => void
+  /** Print by itself once the receipt and the pharmacy details are on screen. */
+  printOnOpen?: boolean
 }
 
 /** The receipt after a sale, or when reprinting one: print, send, or move on. */
-export function ReceiptDialog({ invoice, onClose }: ReceiptDialogProps) {
+export function ReceiptDialog({ invoice, onClose, printOnOpen = false }: ReceiptDialogProps) {
   const { t } = useTranslation()
   const { data: profile } = useQuery(pharmacyQueries.profile())
   const { data: settings } = useQuery(pharmacyQueries.settings())
-  const { data: accounts = [] } = useQuery(paymentAccountQueries.options())
+  const { data: accounts = [], isPending: accountsPending } = useQuery(
+    paymentAccountQueries.options(),
+  )
+  const ready = Boolean(invoice && profile && settings && !accountsPending)
+  usePrintWhenReady(printOnOpen && invoice ? invoice.number : null, ready)
+
   if (!invoice) return null
   const pharmacy = {
     name: profile?.name ?? '',

@@ -15,6 +15,7 @@ import { shiftQueries } from '@/entities/shift'
 import { ApiError } from '@/shared/api'
 import { cn } from '@/shared/lib/cn'
 import { formatMoney, roundMoney } from '@/shared/lib/money'
+import { usePrintWhenReady } from '@/shared/lib/print'
 import { whatsappLink } from '@/shared/lib/validation'
 import { Button } from '@/shared/ui/button'
 import { Drawer } from '@/shared/ui/dialog'
@@ -45,6 +46,7 @@ export function CustomerPaymentDrawer({ open, onClose, customer }: CustomerPayme
   const [send, setSend] = useState(Boolean(customer.phone))
   const [error, setError] = useState<string | undefined>()
   const [done, setDone] = useState<CustomerPaymentResult | null>(null)
+  usePrintWhenReady(done ? done.receipt : null, true)
   const pharmacy = user && 'pharmacy' in user ? user.pharmacy.name : ''
 
   const value = Number(amount)
@@ -82,11 +84,8 @@ export function CustomerPaymentDrawer({ open, onClose, customer }: CustomerPayme
           'noopener',
         )
       }
-      if (print) {
-        setDone(result)
-        // The receipt renders first, then prints.
-        setTimeout(() => window.print(), 0)
-      } else onClose()
+      if (print) setDone(result)
+      else onClose()
     },
     onError: (failure) => {
       const code = failure instanceof ApiError ? failure.fieldErrors.amount?.[0] : undefined

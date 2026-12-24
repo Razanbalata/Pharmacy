@@ -32,7 +32,8 @@ import { OFFLINE_SALE, makeOfflineSale, soldBase } from '../model/offline-sale'
 interface PaymentDialogProps {
   open: boolean
   onClose: () => void
-  onPaid: (invoice: Invoice) => void
+  /** `print` asks the receipt to print itself once it is on screen. */
+  onPaid: (invoice: Invoice, options: { print: boolean }) => void
 }
 
 /** Exact, then the next round notes a customer is likely to hand over. */
@@ -218,8 +219,7 @@ export function PaymentDialog({ open, onClose, onPaid }: PaymentDialogProps) {
       if (send && invoice.customer?.phone) {
         window.open(whatsappLink(invoice.customer.phone, invoice.number), '_blank', 'noopener')
       }
-      onPaid(invoice)
-      if (autoPrint) window.print()
+      onPaid(invoice, { print: autoPrint })
     },
     onError: (failure) => {
       const errors = failure instanceof ApiError ? failure.fieldErrors : {}

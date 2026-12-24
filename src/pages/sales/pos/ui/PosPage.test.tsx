@@ -89,7 +89,9 @@ describe('PosPage', () => {
     const receipt = await screen.findByRole('dialog', { name: 'الإيصال' })
     expect(within(receipt).getByText('INV-000246')).toBeInTheDocument()
     expect(within(receipt).getByText('Ventolin Inhaler 100mcg')).toBeInTheDocument()
-    expect(print).toHaveBeenCalledOnce()
+    // Printed only once the receipt and the pharmacy name are on screen, not on the empty page before.
+    await waitFor(() => expect(print).toHaveBeenCalledOnce())
+    expect(within(receipt).getByText('صيدلية الشفاء')).toBeInTheDocument()
     await userEvent.click(within(receipt).getByRole('button', { name: 'بيع جديد' }))
     expect(within(cart()).getByText(/الفاتورة فاضية/)).toBeInTheDocument()
 

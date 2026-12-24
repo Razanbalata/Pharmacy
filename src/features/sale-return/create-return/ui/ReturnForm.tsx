@@ -22,6 +22,7 @@ import { Button } from '@/shared/ui/button'
 import { Field } from '@/shared/ui/field'
 import { Segmented } from '@/shared/ui/segmented'
 import { toast } from '@/shared/ui/toast'
+import { ReturnSlipDialog, type ReturnSlip } from './ReturnSlipDialog'
 
 interface Entry {
   quantity: number
@@ -56,6 +57,7 @@ export function ReturnForm({ invoice, onDone }: ReturnFormProps) {
   const [accountId, setAccountId] = useState<number | null>(null)
   const [approverId, setApproverId] = useState<number | null>(self)
   const [problem, setProblem] = useState<string | null>(null)
+  const [slip, setSlip] = useState<ReturnSlip | null>(null)
 
   const share = invoice.subtotal > 0 ? invoice.total / invoice.subtotal : 1
   const lines = invoice.lines.map((line) => {
@@ -111,8 +113,21 @@ export function ReturnForm({ invoice, onDone }: ReturnFormProps) {
       toast.success(
         t('returns.done', { number: result.number, amount: formatMoney(result.amount) }),
       )
-      window.print()
-      onDone()
+      // The slip shows first and prints itself; the screen moves on when it is closed.
+      setSlip({
+        number: result.number,
+        invoiceNumber: invoice.number,
+        amount: result.amount,
+        refund: t(`returns.refunds.${result.refund}`, { name: invoice.customer?.name ?? '' }),
+        at: new Date(),
+        lines: chosen.map(({ line, entry }) => ({
+          key: `${line.productId}-${line.batch}-${line.unit}`,
+          name: line.name,
+          quantity: entry.quantity,
+          unit: line.unit,
+          total: roundMoney(line.price * entry.quantity * share),
+        })),
+      })
     },
     onError: (failure) => {
       const code = failure instanceof ApiError ? failure.fieldErrors.refund?.[0] : undefined
@@ -128,6 +143,8 @@ export function ReturnForm({ invoice, onDone }: ReturnFormProps) {
     else if (approverId === null) setProblem(t('returns.needApprover'))
     else save.mutate()
   }
+
+  if (slip) return <ReturnSlipDialog slip={slip} onClose={onDone} />
 
   if (left < 0) {
     return (
