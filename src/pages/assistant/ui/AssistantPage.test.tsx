@@ -1,8 +1,11 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
 import { renderApp } from '@test/render'
 import { onPlan } from '@test/plan'
+import { server } from '@test/setup'
+import { env } from '@/shared/config'
 
 const chat = () =>
   screen.getByRole('region', { name: /طلبيات هالأسبوع|ليش|أكتر|الأصناف|محادثة جديدة|قارن|مين/ })
@@ -74,6 +77,25 @@ describe('AssistantPage', () => {
 
     await userEvent.type(box, 'كيف الطقس؟{Enter}')
     expect(await within(chat()).findByText(/ما فهمت السؤال منيح/)).toBeInTheDocument()
+  })
+
+  it('says how long to wait when the question limit is reached, not that it broke', async () => {
+    server.use(
+      http.post(new URL('/api/assistant/conversations/:id/messages', env.VITE_API_URL).href, () =>
+        HttpResponse.json(
+          { message: 'Too many questions today.', retryAfterMinutes: 45 },
+          { status: 429 },
+        ),
+      ),
+    )
+    await renderApp('/assistant')
+    await screen.findByRole('region', { name: 'طلبيات هالأسبوع' })
+    await userEvent.type(
+      screen.getByRole('textbox', { name: 'اكتبي سؤالك' }),
+      'كم مبيعات اليوم؟{Enter}',
+    )
+    expect(await screen.findByText('وصلتِ حد الأسئلة. جربي بعد 45 دقيقة.')).toBeInTheDocument()
+    expect(screen.queryByText('ما وصل الجواب. جربي كمان مرة.')).not.toBeInTheDocument()
   })
 
   it('opens the analysis with its points and their buttons', async () => {

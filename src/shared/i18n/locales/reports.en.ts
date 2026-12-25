@@ -141,6 +141,7 @@ export const reportsEn: typeof reportsAr = {
     you: 'You',
     bot: 'Assistant',
     failed: 'The answer did not arrive. Try again.',
+    tooMany: 'Question limit reached. Try again in {{count}} min.',
     actions: {
       order: 'Open {{label}}',
       products_low: 'View them in products',

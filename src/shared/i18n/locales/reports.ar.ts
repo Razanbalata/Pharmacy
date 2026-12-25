@@ -138,6 +138,7 @@ export const reportsAr = {
     you: 'إنتِ',
     bot: 'المساعد',
     failed: 'ما وصل الجواب. جربي كمان مرة.',
+    tooMany: 'وصلتِ حد الأسئلة. جربي بعد {{count}} دقيقة.',
     actions: {
       order: 'افتحي {{label}}',
       products_low: 'اعرضيهم بالأصناف',

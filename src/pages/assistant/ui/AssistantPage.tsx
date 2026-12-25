@@ -7,6 +7,7 @@ import { cn } from '@/shared/lib/cn'
 import { Button } from '@/shared/ui/button'
 import { Input } from '@/shared/ui/field'
 import { SkeletonRows } from '@/shared/ui/skeleton'
+import { ApiError } from '@/shared/api'
 import { toast } from '@/shared/ui/toast'
 import { ask, assistantQueries, startConversation } from '../api/assistant-api'
 import type { AssistantMessage, Conversation } from '../model/types'
@@ -81,7 +82,15 @@ function AssistantScreen() {
       await queryClient.invalidateQueries({ queryKey: assistantQueries.list().queryKey })
       setText('')
     },
-    onError: () => toast.error(t('assistant.failed')),
+    onError: (error) => {
+      if (error instanceof ApiError && error.isRateLimited) {
+        // The per-minute or the daily limit: say how long to wait, not that something broke.
+        const minutes = Math.max(1, Number(error.body['retryAfterMinutes'] ?? 1))
+        toast.error(t('assistant.tooMany', { count: minutes }))
+        return
+      }
+      toast.error(t('assistant.failed'))
+    },
     onSettled: () => setAsking(null),
   })
 
